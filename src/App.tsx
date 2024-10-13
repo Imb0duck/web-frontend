@@ -1,23 +1,25 @@
-import { FC, useState } from 'react';
-import reactLogo from './assets/react.svg';
+import { FC } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import LoginContainer from './components/login/LoginContainer';
+import style from './App.module.scss';
 
 const App: FC = () => {
-	const [count, setCount] = useState(0);
-
 	return (
-		<div className="App">
-			<div>
-				<img src="/vite.svg" className="logo vite" alt="Vite logo" />
-				<img src={reactLogo} className="logo react" alt="React logo" />
-			</div>
-			<h1>Vite + React</h1>
-			<div className="card">
-				<button onClick={() => setCount((count) => count + 1)}>count is {count}</button>
-				<p>
-					Edit <code>src/App.tsx</code> and save to test HMR
-				</p>
-			</div>
-		</div>
+		<BrowserRouter>
+			<Routes>
+				<Route
+					path={'/login'}
+					element={
+						<div className={style.loginPage}>
+							<LoginContainer />
+						</div>
+					}
+				/>
+				<Route path={'/register'} element={<div>REGISTRATION</div>} />
+				<Route path={'/main'} element={<div>Main page</div>} />
+				<Route path={'*'} element={<Navigate to={'/login'} />} />
+			</Routes>
+		</BrowserRouter>
 	);
 };
 

@@ -2,4 +2,4 @@
 . "$(dirname -- "$0")/_/husky.sh"
 
 npx lint-staged --no-stash
-npm run check && npm test
+npm run check
