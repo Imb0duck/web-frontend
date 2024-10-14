@@ -1,31 +1,53 @@
-$default-font-family: 'Orelega One', serif;
-$error-font-family: 'Irish Grover', serif;
+$default-font-family: 'Orelega One';
+$error-font-family: 'Irish Grover';
 $input-field-len: 70%;
+$gradient-background: radial-gradient(
+	ellipse farthest-corner at 50% 50%,
+	rgb(233 178 255 / 100%) 28.2%,
+	rgb(204 115 240 / 100%) 100%
+);
+
+@use 'sass:math';
 
 @function forms-padding() {
-	@return (100% - $input-field-len) / 2;
+	@return math.div(100% - $input-field-len, 2);
 }
 
 .wrapper {
-	min-width: 480px;
+	min-width: 400px;
 	width: 30%;
-	background: radial-gradient(
-		ellipse farthest-corner at 50% 50%,
-		rgb(233 178 255 / 100%) 28.2%,
-		rgb(204 115 240 / 100%) 100%
-	);
+	background: $gradient-background;
 	font-family: $default-font-family;
+	font-size: 64px;
 	border-radius: 39px;
+	border-width: medium;
+	border-color: white;
+	border-style: solid;
 
-	h1 {
+	h2 {
 		color: #19094a;
-		font-size: 48px;
-		padding-top: 6%;
+		font-size: 0.75em;
+		padding-top: 2%;
 		text-align: center;
+		font-weight: normal;
 	}
 
 	footer {
 		padding-top: 10%;
+	}
+}
+
+.wrapper .nameBlock {
+	padding-top: 3%;
+	width: 100%;
+	margin: auto;
+	filter: drop-shadow(0 0 12.68px #fff) drop-shadow(0 0 15.36px #fff);
+
+	h1 {
+		font-family: 'Lilita One', serif;
+		color: #19094a;
+		font-size: 1em;
+		text-align: center;
 	}
 }
 
@@ -44,24 +66,25 @@ $input-field-len: 70%;
 	height: 60%;
 	padding-left: 2%;
 	padding-right: 2%;
-	font-size: 24px;
+	font-size: 0.375em;
 	position: absolute;
 	bottom: 0;
 	left: forms-padding();
-}
+	font-family: $default-font-family;
 
-.inputBox .input::placeholder {
-	color: #aeaeb2;
-	font-weight: bold;
-}
+	&::placeholder {
+		color: #aeaeb2;
+		text-align: left;
+	}
 
-.inputBox .input:focus {
-	outline: none;
+	&:focus {
+		outline: none;
+	}
 }
 
 .inputBox .error {
 	font-family: $error-font-family;
-	font-size: 20px;
+	font-size: 0.3em;
 	position: absolute;
 	color: #f00;
 	top: 0;
@@ -86,35 +109,33 @@ $input-field-len: 70%;
 .wrapper .loginBtn {
 	border-radius: 44px;
 	border-width: 0;
-	font-size: 36px;
+	font-size: 0.55em;
 	width: 30%;
 	position: relative;
 	left: 35%;
-	background-color: #f69e63;
+	background-color: #d8eaf6;
 	color: #19094a;
 	font-family: $default-font-family;
-	font-weight: bold;
 	margin-top: 4%;
 	cursor: pointer;
 	text-align: center;
 	height: 60px;
-}
 
-.loginBtn:disabled {
-	background-color: #949294;
+	&:disabled {
+		background-color: #949294;
+	}
 }
 
 .wrapper .registerBtn {
 	border-radius: 39px;
 	border-width: 0;
-	font-size: 26px;
+	font-size: 1.5rem;
 	width: 60%;
 	position: relative;
 	left: 20%;
 	background-color: #8e8e93;
 	color: #fff;
 	font-family: $default-font-family;
-	font-weight: bold;
 	margin-top: 5%;
 	cursor: pointer;
 	text-align: center;

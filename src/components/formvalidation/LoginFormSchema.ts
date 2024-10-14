@@ -1,14 +1,18 @@
-import * as Yup from 'yup';
+import { z } from 'zod';
 
 const MAX_EMAIL_LENGTH = 128,
 	MIN_PASSWORD_LENGTH = 8,
-	LoginFormSchema = Yup.object().shape({
-		email: Yup.string()
-			.max(MAX_EMAIL_LENGTH, `*Слишком длинное поле`)
-			.required('*Заполните поле'),
-		password: Yup.string()
-			.min(MIN_PASSWORD_LENGTH, `*Слишком короткое поле`)
-			.required('*Заполните поле'),
+	schema = z.object({
+		email: z
+			.string({ required_error: '*Заполните поле' })
+			.email('*Неправильный E-mail')
+			.max(MAX_EMAIL_LENGTH, '*Слишком длинное поле'),
+		password: z
+			.string({ required_error: '*Заполните поле' })
+			.regex(/^[a-zA-Z0-9^_=!#$%&()*+-.:'/?@\\"]*$/, '*Недопустимый символ')
+			.min(MIN_PASSWORD_LENGTH, '*Слишком короткое поле')
+			.regex(/[A-Z]/, '*Отсутствует большая буква')
+			.regex(/[0-9]/, '*Отсутствует цифра'),
 	});
 
-export default LoginFormSchema;
+export default schema;
