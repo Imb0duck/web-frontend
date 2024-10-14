@@ -1,9 +1,10 @@
 import React, { MutableRefObject, useEffect, useRef } from 'react';
-import { Formik, Form, Field, ErrorMessage, FormikErrors, FormikProps } from 'formik';
-import loginFormSchema from '../formvalidation/LoginFormSchema';
+import { Formik, Form, Field, ErrorMessage, FormikProps } from 'formik';
 import { Navigate, NavLink } from 'react-router-dom';
 import style from './login.module.scss';
 import { formikValidateOnMountFunc } from '../../utils/FormikUtils';
+import { toFormikValidationSchema } from 'zod-formik-adapter';
+import schema from '../formvalidation/LoginFormSchema';
 
 type FormValues = {
 	email: string;
@@ -36,7 +37,10 @@ const Login: React.FC<LoginPropsType> = ({
 
 	return (
 		<div className={style.wrapper}>
-			<h1>Вход</h1>
+			<div className={style.nameBlock}>
+				<h1>FANFARE</h1>
+			</div>
+			<h2>Вход</h2>
 			<LoginForm
 				loginUser={loginUser}
 				isFetching={isFetching}
@@ -69,27 +73,6 @@ const Login: React.FC<LoginPropsType> = ({
 				innerRef={(f) => (formikRef.current = f)}
 				initialValues={{ email: '', password: '' }}
 				initialTouched={{ email: true, password: true }}
-				validate={(values) => {
-					const errors: FormikErrors<FormValues> = {};
-					if (
-						values.email.length !== 0 &&
-						!/^[A-Z0-9._%+-]{2,64}@[A-Z0-9.-]{2,64}\.[A-Z]{2,}$/i.test(values.email)
-					) {
-						errors.email = '*Некорректный E-mail';
-					}
-
-					if (values.password.length !== 0) {
-						if (!/^[a-zA-Z0-9^_=!#$%&()*+-.:'/?@\\"]*$/i.test(values.password)) {
-							errors.password = '*Недопустимый символ';
-						} else if (values.password === values.password.toLowerCase()) {
-							errors.password = '*Отсутвует заглавная буква';
-						} else if (!/[0-9]/.test(values.password)) {
-							errors.password = '*Отсутствует цифра';
-						}
-					}
-
-					return errors;
-				}}
 				onSubmit={async (values, actions) => {
 					actions.resetForm({
 						values: {
@@ -99,7 +82,7 @@ const Login: React.FC<LoginPropsType> = ({
 					});
 					await onLoginClick(values.email, values.password);
 				}}
-				validationSchema={loginFormSchema}
+				validationSchema={toFormikValidationSchema(schema)}
 			>
 				{() => (
 					<Form>
