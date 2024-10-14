@@ -15,6 +15,7 @@ $gradient-background: radial-gradient(
 
 .wrapper {
 	min-width: 400px;
+	max-width: 600px;
 	width: 30%;
 	background: $gradient-background;
 	font-family: $default-font-family;
