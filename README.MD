@@ -1,86 +1,107 @@
 # Web Frontend:
 
+## Running a local copy
 
-# [Правило](https://www.bitsnbites.eu/a-stable-mainline-branching-model-for-git/) работы с ветками
+### Install Dependencies
 
+Make sure you have [pnpm](https://pnpm.io/) installed. Then, run the following command to install the required dependencies:
 
-## Виды веток
-1. **Главная ветка (master)**:
-   - Считается стабильной.
-   - Все платформы/цели должны собираться.
-   - Все юнит-тесты и статические проверки должны проходить.
+```sh
+pnpm i
+```
 
-2. **Ветки функций (feature branches)**:
-   - Для разработки новых функций.
-   - Ветвятся от master и сливаются обратно после завершения разработки и тестирования.
+### Start the Project
 
-3. **Релизные ветки (release branches)**:
-   - Фиксируют код для будущих релизов.
-   - Никогда не сливаются обратно в master.
+```sh
+pnpm run dev
+```
 
-![](https://www.bitsnbites.eu/wp-content/uploads/2016/12/a-stable-mainline-branching-model-for-git.png)
+## Development Guide
 
-## Процесс разработки
-1. Создайте ветку функции на основе последнего master.
-2. Развивайте функцию, выполняйте тесты локально.
-3. Пушьте ветку в общий репозиторий для код-ревью и CI-тестирования.
-4. После успешного тестирования сливайте ветку в master.
+### Creating a New Component
 
-## Выпуск
-- Создайте релизную ветку из master для стандартного релиза или из релизной ветки для патч-релиза.
-- Тестируйте и стабилизируйте релизную ветку до финального релиза.
-- Исправления багов выполняйте в master и выборочно переносите в релизную ветку.
+Create a new folder for your component in `src/components/`. The folder name should be in kebab-case (e.g., `my_new_component`).
 
-## Рекомендации
-- Часто обновляйте свою ветку функции с помощью rebase на master.
-- Избегайте долгоживущих веток функций; разбивайте задачи на меньшие подзадачи.
+Create these 3 files in this folder:
 
-# Правила работы с ветками
+1. `MyNewComponent.module.scss` - for styling your component.
+2. `MyNewComponent.tsx` - for the component's template.
+3. `MyNewComponentContainer.tsx` - for callbacks, logic, etc.
 
-1. **Создание веток**:
-   - Ветки должны создаваться из `main` или `develop` в зависимости от рабочего процесса.
-   - Названия веток должны быть короткими и описательными.
+Example for `MyNewComponentContainer.tsx`:
+This file manages the logic and state for your component.
 
-2. **Правила именования веток**:
-   - Формат: `feature/номер_задачи_описание` или `bugfix/номер_задачи_описание`.
-   - Примеры:
-     - `feature/123-добавить-форму-обратной-связи`
-     - `bugfix/456-исправить-ошибку-поиска`
+```tsx
+import {something} from './somewhere';
 
-3. **Слияние веток**:
-   - Перед слиянием ветки в `main` или `develop` необходимо провести код-ревью.
-   - Используйте `merge` или `rebase` в зависимости от принятого рабочего процесса.
+const MyNewComponentContainer: React.FC = () => {
+	const somethingHandler = () => {
+		// Your logic here.
+	}
+	...
 
-## Правила именования коммитов
+	return (
+		<MyNewComponent
+			doSomething={somethingHandler}
+			...
+		/>
+	);
+};
 
-- **Структура**: `[номер_задачи] [тип] краткое_описание`
+export default MyNewComponentContainer;
+```
 
-- **Длина заголовка (title)**:
-  - Заголовок не должен превышать 50 символов.
-  - Заголовок должен быть написан в повелительном наклонении (например, "добавить", "исправить", "обновить").
+Example for `MyNewComponent.tsx`:
+This file defines the visual structure of your component.
 
-- **Подробное описание изменений**:
-  - Длинное описание должно начинаться с новой строки после заголовка.
-  - Описание должно быть ограничено 72 символами в строке.
+```tsx
+import style from './myNewComponent.module.scss';
+...
 
-- **Типы**:
-  - `feat`: для добавления новой функции
-  - `fix`: для исправления ошибок
-  - `docs`: для изменений в документации
-  - `style`: для изменений, не влияющих на функциональность (например, форматирование)
-  - `refactor`: для рефакторинга кода
-  - `test`: для добавления или исправления тестов
-  - `chore`: для изменений в процессе сборки или вспомогательных инструментах
+type MyNewComponentPropsType = {
+	...
+}
 
-**Примеры коммитов**:
-- `[123] feat: добавить функциональность поиска`
-  
-  Добавлена возможность поиска по названию и описанию.
+const MyNewComponent: React.FC<MyNewComponentPropsType> = ({ doSomething }) => {
+	...
 
-- `[456] fix: исправить ошибку с отображением формы`
-  
-  Исправлена ошибка, из-за которой форма не отображалась на мобильных устройствах.
+	return (
+		<div className={style.body}>
+			<div className={style.nameBlock}>
+				<h1>FANFARE</h1>
+			</div>
+			...
+		</div>
+	);
+};
 
-- `[789] docs: обновить документацию по API`
-  
-  Обновлены примеры использования и описание параметров API.
+export default MyNewComponent;
+```
+
+Update `App.tsx`:
+Finally, don't forget to update your `App.tsx` to include your new component:
+
+```tsx
+...
+import MyNewComponentContainer from './components/my_new_component/MyNewComponentContainer';
+
+const App: React.FC = () => {
+	return (
+		<BrowserRouter>
+			<Routes>
+				...
+				<Route
+					path={'/my_new_component'}
+					element={
+						<div className={style.myStyle}>
+							<MyNewComponentContainer />
+						</div>
+					}
+				/>
+			</Routes>
+		</BrowserRouter>
+	);
+};
+
+export default App;
+```
