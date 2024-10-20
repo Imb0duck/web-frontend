@@ -1,5 +1,4 @@
 import { create } from 'zustand/react';
-import { AuthAPI } from '../api/AuthAPI';
 
 interface AuthStore {
 	isAuth: boolean;
@@ -15,9 +14,11 @@ export const useAuthStore = create<AuthStore>()((set) => ({
 	access_token: null,
 	refresh_token: null,
 	getUserData: async () => {
-		const response = await AuthAPI.me();
-		if (response.resultCode === 0) {
-			set((state) => ({ ...state, isAuth: true, login: response.data.login }));
-		}
+		// TODO replace when api spec will be ready
+		return;
+		// const response = await AuthAPI.me();
+		// if (response.resultCode === 0) {
+		// 	set((state) => ({ ...state, isAuth: true, login: response.data.login }));
+		// }
 	},
 }));

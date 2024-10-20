@@ -7,3 +7,18 @@
 	background-size: cover;
 	background-position: center;
 }
+
+.registerPage {
+	$default-font-family: 'Orelega One';
+	$gradient-background: linear-gradient(90deg, #e9b3ff 0%, #6180ff 100%);
+
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	min-height: 100vh;
+	background: $gradient-background no-repeat center;
+	background-size: cover;
+	font-family: $default-font-family;
+	font-size: 20px;
+	text-align: center;
+}

@@ -1,10 +1,11 @@
-import { FC } from 'react';
+import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import LoginContainer from './components/login/LoginContainer';
 import HomeContainer from './components/home/HomeContainer';
 import style from './App.module.scss';
+import { RegisterConfirm, RegisterContainer } from './components/register/RegisterContainer';
 
-const App: FC = () => {
+const App: React.FC = () => {
 	return (
 		<BrowserRouter>
 			<Routes>
@@ -16,7 +17,22 @@ const App: FC = () => {
 						</div>
 					}
 				/>
-				<Route path={'/register'} element={<div>REGISTRATION</div>} />
+				<Route
+					path={'/register'}
+					element={
+						<div className={style.registerPage}>
+							<RegisterContainer />
+						</div>
+					}
+				/>
+				<Route
+					path={'/confirm'}
+					element={
+						<div className={style.registerPage}>
+							<RegisterConfirm />
+						</div>
+					}
+				/>
 				<Route
 					path={'/home'}
 					element={

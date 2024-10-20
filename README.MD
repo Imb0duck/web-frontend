@@ -105,3 +105,28 @@ const App: React.FC = () => {
 
 export default App;
 ```
+
+### Generate REST clients
+
+Make sure you install [swagger-typescript-api](https://github.com/acacode/swagger-typescript-api):
+
+```sh
+pnpm i swagger-typescript-api
+```
+
+Generate: 
+
+```sh
+pnpm swagger-typescript-api --axios --single-http-client -p <schema_file> -o .\src\api\ -n <Service>Api.ts --api-class-name <Service>Api
+```
+For example:
+
+```
+pnpm swagger-typescript-api --axios --single-http-client -p .\auth_service_api.yaml -o .\src\api\ -n AuthApi.ts --api-class-name AuthApi
+```
+
+After that, add you new service api to `src/api/API.ts` like that:
+
+```ts
+export const authApi = new AuthApi(httpClient);
+```
