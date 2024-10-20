@@ -1,10 +1,8 @@
-import axios from 'axios';
+import { AuthApi, HttpClient } from './AuthAPI';
 
-export const instance = axios.create({
+const httpClient = new HttpClient({
 	withCredentials: true,
 	baseURL: import.meta.env.VITE_API_URL,
 });
 
-export const sleep = (ms: number): Promise<unknown> => {
-	return new Promise((resolve) => setTimeout(resolve, ms));
-};
+export const authApi = new AuthApi(httpClient);

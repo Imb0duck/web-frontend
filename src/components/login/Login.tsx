@@ -1,15 +1,13 @@
-import React, { MutableRefObject, useEffect, useRef } from 'react';
-import { Formik, Form, Field, ErrorMessage, FormikProps } from 'formik';
+import React, { MutableRefObject, useCallback, useRef } from 'react';
+import { ErrorMessage, Field, Form, Formik, FormikProps } from 'formik';
 import { Navigate, NavLink } from 'react-router-dom';
 import style from './login.module.scss';
-import { formikValidateOnMountFunc } from '../../utils/FormikUtils';
 import { toFormikValidationSchema } from 'zod-formik-adapter';
-import schema from '../formvalidation/LoginFormSchema';
+import loginSchema from '../formvalidation/LoginFormSchema';
+import Logo from '../assets/header/Logo';
+import { z } from 'zod';
 
-type FormValues = {
-	email: string;
-	password: string;
-};
+type FormValues = z.infer<typeof loginSchema>;
 
 type LoginFormPropsType = {
 	loginUser: (email: string, password: string) => Promise<void>;
@@ -37,9 +35,7 @@ const Login: React.FC<LoginPropsType> = ({
 
 	return (
 		<div className={style.wrapper}>
-			<div className={style.nameBlock}>
-				<h1>FANFARE</h1>
-			</div>
+			<Logo />
 			<h2>Вход</h2>
 			<LoginForm
 				loginUser={loginUser}
@@ -64,15 +60,32 @@ const Login: React.FC<LoginPropsType> = ({
 
 		const formikRef: MutableRefObject<FormikProps<FormValues> | null> =
 			useRef<FormikProps<FormValues> | null>(null);
-		useEffect(() => {
-			formikValidateOnMountFunc<FormValues>(formikRef);
-		}, []);
+
+		const renderInput = useCallback(
+			(name: keyof FormValues, type: string, placeholder: string) => {
+				return (
+					<div className={style.inputBox}>
+						<div>
+							<ErrorMessage name={name} component="div" className={style.error} />
+						</div>
+						<div>
+							<Field
+								name={name}
+								type={type}
+								placeholder={placeholder}
+								className={style.input}
+							/>
+						</div>
+					</div>
+				);
+			},
+			[],
+		);
 
 		return (
 			<Formik
 				innerRef={(f) => (formikRef.current = f)}
 				initialValues={{ email: '', password: '' }}
-				initialTouched={{ email: true, password: true }}
 				onSubmit={async (values, actions) => {
 					actions.resetForm({
 						values: {
@@ -82,45 +95,12 @@ const Login: React.FC<LoginPropsType> = ({
 					});
 					await onLoginClick(values.email, values.password);
 				}}
-				validationSchema={toFormikValidationSchema(schema)}
+				validationSchema={toFormikValidationSchema(loginSchema)}
 			>
 				{() => (
 					<Form>
-						<div className={style.inputBox}>
-							<div>
-								<ErrorMessage
-									name="email"
-									component="div"
-									className={style.error}
-								/>
-							</div>
-							<div>
-								<Field
-									name={'email'}
-									type={'email'}
-									placeholder={'E-mail'}
-									className={style.input}
-								/>
-							</div>
-						</div>
-
-						<div className={style.inputBox}>
-							<div>
-								<ErrorMessage
-									name="password"
-									component="div"
-									className={style.error}
-								/>
-							</div>
-							<div>
-								<Field
-									name={'password'}
-									type={'password'}
-									placeholder={'Пароль'}
-									className={style.input}
-								/>
-							</div>
-						</div>
+						{renderInput('email', 'email', 'E-mail')}
+						{renderInput('password', 'password', 'Пароль')}
 
 						<div className={style.serverMsg}>
 							{isAuthError ? <div> {'*' + errorMsg}</div> : <></>}
