@@ -1,0 +1,28 @@
+$store-name-font-family: 'Orelega One', sans-serif;
+
+.storeCard {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+
+	> * {
+		width: 100%;
+		max-width: 389px;
+		cursor: pointer;
+	}
+}
+
+.storeImage {
+	background-color: white;
+	height: 418px;
+	border-radius: 47px;
+}
+
+// TODO: Корректно обрабатывать названия, которые не помещаются в одной строке. На момент написания комментария в дизайне не отрисовано.
+.storeName {
+	font-family: $store-name-font-family;
+	font-size: 40px;
+	line-height: 43.61px;
+	text-align: center;
+}
