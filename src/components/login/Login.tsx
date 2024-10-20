@@ -32,7 +32,7 @@ const Login: React.FC<LoginPropsType> = ({
 	registerRedirectLink,
 }) => {
 	if (isAuth) {
-		return <Navigate to={'/main'} />;
+		return <Navigate to={'/home'} />;
 	}
 
 	return (
