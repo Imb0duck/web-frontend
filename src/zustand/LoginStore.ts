@@ -6,12 +6,7 @@ interface LoginStore {
 	isAuthError: boolean;
 	isFetching: boolean;
 	errorMsg: string | null;
-	login: (
-		login: string,
-		password: string,
-	) => Promise<
-		AxiosResponse<{ access_token?: string; refresh_token?: string; message?: string }>
-	>;
+	login: (login: string, password: string) => Promise<void>;
 	setIsFetching: (isFetching: boolean) => void;
 	setErrorMsg: (msg: string) => void;
 }
@@ -25,10 +20,11 @@ export const useLoginStore = create<LoginStore>()((set) => ({
 	},
 	login: async (login: string, password: string) => {
 		set((state) => ({ ...state, isFetching: true }));
-		const response = await authApi.auth.loginCreate({ email: login, password });
+		const response = await authApi.auth.postLogin({ email: login, password });
+
 		if (response.data.access_token !== null) {
 			set((state) => ({ ...state, isAuthError: false, errorMsg: null }));
-			return response;
+			return;
 		}
 		throw new Error('401');
 	},

@@ -1,191 +1,219 @@
 openapi: 3.0.0
 info:
-  title: Auth Service API
-  description: API для управления сессиями пользователей
-  version: 1.0.0
-
-components:
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-
+  title: FastAPI
+  version: 0.1.0
 paths:
   /auth/login:
     post:
-      summary: Аутентификация пользователя
-      description: Принимает email и пароль, в случае успеха возвращает access_token и refresh_token
+      summary: Login
+      description: >-
+        Authenticate user with email and password: returns access and refresh
+        tokens.
+      operationId: post_login
       requestBody:
-        description: Данные для аутентификации
-        required: true
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                email:
-                  minLength: 1
-                  maxLength: 128
-                  type: string
-                  description: Email пользователя
-                  example: "user@example.com"
-                password:
-                  minLength: 8
-                  maxLength: 64
-                  type: string
-                  description: Пароль пользователя
-                  example: "password123"
+              $ref: '#/components/schemas/LoginFormModel'
+        required: true
       responses:
         '200':
-          description: Успешная аутентификация
+          description: Successful authentication
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  access_token:
-                    type: string
-                    description: "Токен доступа"
-                  refresh_token:
-                    type: string
-                    description: "Токен обновления"
-                  message:
-                    type: string
-                    description: Сообщение
-        '401':
-          description: Неправильный email или пароль
+                $ref: '#/components/schemas/TokensResponseModel'
+        '400':
+          description: >-
+            Incorrect email or password (user with this email and this password
+            doesn't exist)
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-                    description: Сообщение
-                  access_token:
-                    type: string
-                    description: "Токен доступа"
-                    example: null
-                  refresh_token:
-                    type: string
-                    description: "Токен обновления"
-                    example: null
-
-  /auth/validate:
-    post:
-      security:
-      - bearerAuth: []
-      
-      summary: Валидация токена доступа
-      description: Проверяет токен доступа, содержащийся в заголовках запроса и в случае успеха возвращает идентификатор текущего пользователя
-      responses:
-        '200':
-          description: Токен доступа является валидным
+                $ref: '#/components/schemas/DetailResponseModel'
+              example:
+                detail: incorrect email or password
+        '422':
+          description: Validation Error
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-                    description: Сообщение
-                    example: "success"
-                  user_id:
-                    type: string
-                    description: "Идентификатор пользователя, который владеет access_token"
-        '401':
-          description: Токен доступа не является валидным
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-                    description: Сообщение
-                    example: "invalid access_token"
-                  user_id:
-                    type: string
-                    description: "Идентификатор пользователя, который владеет access_token"
-                    example: null
-
-  
+                $ref: '#/components/schemas/HTTPValidationError'
   /auth/logout:
     post:
-      security:
-      - bearerAuth: []
-      summary: Завершение сеанса пользователя
-      description: Помещает access_token и refresh_token в чёрный список на бэкенде
-      responses:
-        '200':
-          description: Сессия успешно завершена
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-                    description: Сообщение
-        '401':
-          description: Не валидный access_token
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
-                    description: Сообщение
-
-  /auth/refresh:
-    post:
-      summary: Обновление токенов
-      description: Обновляет access_token и refresh_token в куках с использованием предоставленного refresh_token
+      summary: Logout
+      description: >-
+        Accepts both access and refresh tokens and if they are valid, marks them
+        as black-listed (separately). Expects access token to be present in
+        headers this way: 'Authorization': 'Bearer YOUR-ACCESS-TOKEN'.
+      operationId: post_logout
       requestBody:
-        required: true
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                refresh_token: 
-                  type: string
-                  format: string
-                  description: "Токен доступа"
+              $ref: '#/components/schemas/RefreshTokenBodyModel'
+        required: true
       responses:
         '200':
-          description: Токены успешно обновлены
+          description: Successful logout
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  access_token:
-                    type: string
-                    description: "Токен доступа"
-                  refresh_token:
-                    type: string
-                    description: "Токен доступа"
-                  message:
-                    type: string
-                    description: Сообщение
+                $ref: '#/components/schemas/DetailResponseModel'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+        - OAuth2PasswordBearer: []
+  /auth/refresh:
+    post:
+      summary: Refresh
+      description: >-
+        Uses refresh token to get new access and refresh tokens. Marks old
+        refresh token as black-listed until it expires.
+      operationId: post_refresh
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshTokenBodyModel'
+        required: true
+      responses:
+        '200':
+          description: Successful refresh
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokensResponseModel'
         '401':
-          description: Не валидный refresh_token
+          description: Refresh token is invalid
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  access_token:
-                    type: string
-                    description: "Токен доступа"
-                    example: null
-                  refresh_token:
-                    type: string
-                    description: "Токен доступа"
-                    example: null
-                  message:
-                    type: string
-                    description: Сообщение
+                $ref: '#/components/schemas/DetailResponseModel'
+              example:
+                detail: refresh token expired
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /auth/validate:
+    post:
+      summary: Validate
+      description: >-
+        Validates access token in request. Expects access token to be present in
+        headers this way: 'Authorization': 'Bearer YOUR-ACCESS-TOKEN'.
+      operationId: post_validate
+      responses:
+        '200':
+          description: Access token is valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailResponseModel'
+        '401':
+          description: Access token is invalid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetailResponseModel'
+              example:
+                detail: invalid signature
+      security:
+        - OAuth2PasswordBearer: []
+components:
+  schemas:
+    DetailResponseModel:
+      properties:
+        detail:
+          type: string
+          title: Detail
+      type: object
+      required:
+        - detail
+      title: DetailResponseModel
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    LoginFormModel:
+      properties:
+        email:
+          type: string
+          maxLength: 128
+          minLength: 1
+          title: Email
+        password:
+          type: string
+          maxLength: 64
+          minLength: 8
+          title: Password
+      type: object
+      required:
+        - email
+        - password
+      title: LoginFormModel
+    RefreshTokenBodyModel:
+      properties:
+        refresh_token:
+          type: string
+          title: Refresh Token
+      type: object
+      required:
+        - refresh_token
+      title: RefreshTokenBodyModel
+    TokensResponseModel:
+      properties:
+        detail:
+          type: string
+          title: Detail
+        access_token:
+          type: string
+          title: Access Token
+        refresh_token:
+          type: string
+          title: Refresh Token
+      type: object
+      required:
+        - detail
+        - access_token
+        - refresh_token
+      title: TokensResponseModel
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+              - type: string
+              - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+      type: object
+      required:
+        - loc
+        - msg
+        - type
+      title: ValidationError
+  securitySchemes:
+    OAuth2PasswordBearer:
+      type: oauth2
+      flows:
+        password:
+          scopes: {}
+          tokenUrl: /login

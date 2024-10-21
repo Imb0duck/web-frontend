@@ -1,5 +1,10 @@
 $default-font-family: 'Orelega One';
 $error-font-family: 'Irish Grover';
+$main-header-font-family: 'Lilita One', serif;
+$disabled-background-button-color: #949294;
+$headers-color: #19094a;
+$placeholder-color: #aeaeb2;
+$error-color: #f00;
 $input-field-len: 70%;
 $gradient-background: radial-gradient(
 	ellipse farthest-corner at 50% 50%,
@@ -26,7 +31,7 @@ $gradient-background: radial-gradient(
 	border-style: solid;
 
 	h2 {
-		color: #19094a;
+		color: $headers-color;
 		font-size: 0.75em;
 		padding-top: 2%;
 		text-align: center;
@@ -36,109 +41,109 @@ $gradient-background: radial-gradient(
 	footer {
 		padding-top: 10%;
 	}
-}
 
-.wrapper .nameBlock {
-	padding-top: 3%;
-	width: 100%;
-	margin: auto;
-	filter: drop-shadow(0 0 12.68px #fff) drop-shadow(0 0 15.36px #fff);
+	.nameBlock {
+		padding-top: 3%;
+		width: 100%;
+		margin: auto;
+		filter: drop-shadow(0 0 12.68px #fff) drop-shadow(0 0 15.36px #fff);
 
-	h1 {
-		font-family: 'Lilita One', serif;
+		h1 {
+			font-family: $main-header-font-family;
+			color: $headers-color;
+			font-size: 1em;
+			text-align: center;
+		}
+	}
+
+	.inputBox {
+		position: relative;
+		width: 100%;
+		height: 60px;
+		margin-top: 2%;
+
+		.input {
+			background-color: white;
+			border-radius: 15px;
+			border-width: 0;
+			width: $input-field-len;
+			height: 60%;
+			padding-left: 2%;
+			padding-right: 2%;
+			font-size: 0.375em;
+			position: absolute;
+			bottom: 0;
+			left: forms-padding();
+			font-family: $default-font-family;
+
+			&::placeholder {
+				color: $placeholder-color;
+				text-align: left;
+			}
+
+			&:focus {
+				outline: none;
+			}
+		}
+
+		.error {
+			font-family: $error-font-family;
+			font-size: 0.3em;
+			position: absolute;
+			color: $error-color;
+			top: 0;
+			left: forms-padding();
+		}
+	}
+
+	.serverMsg {
+		position: relative;
+		padding-top: 2%;
+		height: 30px;
+
+		div {
+			position: absolute;
+			font-family: $error-font-family;
+			font-size: 20px;
+			color: $error-color;
+			left: forms-padding();
+			top: 1%;
+		}
+	}
+
+	.loginBtn {
+		border-radius: 44px;
+		border-width: 0;
+		font-size: 0.55em;
+		width: 30%;
+		position: relative;
+		left: 35%;
+		background-color: #d8eaf6;
 		color: #19094a;
-		font-size: 1em;
+		font-family: $default-font-family;
+		margin-top: 4%;
+		cursor: pointer;
 		text-align: center;
-	}
-}
+		height: 60px;
 
-.wrapper .inputBox {
-	position: relative;
-	width: 100%;
-	height: 60px;
-	margin-top: 2%;
-}
-
-.inputBox .input {
-	background-color: white;
-	border-radius: 15px;
-	border-width: 0;
-	width: $input-field-len;
-	height: 60%;
-	padding-left: 2%;
-	padding-right: 2%;
-	font-size: 0.375em;
-	position: absolute;
-	bottom: 0;
-	left: forms-padding();
-	font-family: $default-font-family;
-
-	&::placeholder {
-		color: #aeaeb2;
-		text-align: left;
+		&:disabled {
+			background-color: $disabled-background-button-color;
+		}
 	}
 
-	&:focus {
-		outline: none;
+	.registerBtn {
+		border-radius: 39px;
+		border-width: 0;
+		font-size: 1.5rem;
+		width: 60%;
+		position: relative;
+		left: 20%;
+		background-color: #8e8e93;
+		color: #fff;
+		font-family: $default-font-family;
+		margin-top: 5%;
+		cursor: pointer;
+		text-align: center;
+		height: 40px;
 	}
-}
-
-.inputBox .error {
-	font-family: $error-font-family;
-	font-size: 0.3em;
-	position: absolute;
-	color: #f00;
-	top: 0;
-	left: forms-padding();
-}
-
-.wrapper .serverMsg {
-	position: relative;
-	padding-top: 2%;
-	height: 30px;
-
-	div {
-		position: absolute;
-		font-family: $error-font-family;
-		font-size: 20px;
-		color: #f00;
-		left: forms-padding();
-		top: 1%;
-	}
-}
-
-.wrapper .loginBtn {
-	border-radius: 44px;
-	border-width: 0;
-	font-size: 0.55em;
-	width: 30%;
-	position: relative;
-	left: 35%;
-	background-color: #d8eaf6;
-	color: #19094a;
-	font-family: $default-font-family;
-	margin-top: 4%;
-	cursor: pointer;
-	text-align: center;
-	height: 60px;
-
-	&:disabled {
-		background-color: #949294;
-	}
-}
-
-.wrapper .registerBtn {
-	border-radius: 39px;
-	border-width: 0;
-	font-size: 1.5rem;
-	width: 60%;
-	position: relative;
-	left: 20%;
-	background-color: #8e8e93;
-	color: #fff;
-	font-family: $default-font-family;
-	margin-top: 5%;
-	cursor: pointer;
-	text-align: center;
-	height: 40px;
 }

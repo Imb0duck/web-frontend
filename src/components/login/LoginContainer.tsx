@@ -10,10 +10,8 @@ const LoginContainer: React.FC = () => {
 
 	const loginUser = async (email: string, password: string) => {
 		try {
-			const isSuccess = await login(email, password);
-			if (isSuccess) {
-				await getUserData();
-			}
+			await login(email, password);
+			await getUserData();
 		} catch (_e) {
 			const e = _e as Error;
 			if (e.message === '401') {

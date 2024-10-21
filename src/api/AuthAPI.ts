@@ -9,6 +9,60 @@
  * ---------------------------------------------------------------
  */
 
+/** DetailResponseModel */
+export interface DetailResponseModel {
+	/** Detail */
+	detail: string;
+}
+
+/** HTTPValidationError */
+export interface HTTPValidationError {
+	/** Detail */
+	detail?: ValidationError[];
+}
+
+/** LoginFormModel */
+export interface LoginFormModel {
+	/**
+	 * Email
+	 * @minLength 1
+	 * @maxLength 128
+	 */
+	email: string;
+	/**
+	 * Password
+	 * @minLength 8
+	 * @maxLength 64
+	 */
+	password: string;
+}
+
+/** RefreshTokenBodyModel */
+export interface RefreshTokenBodyModel {
+	/** Refresh Token */
+	refresh_token: string;
+}
+
+/** TokensResponseModel */
+export interface TokensResponseModel {
+	/** Detail */
+	detail: string;
+	/** Access Token */
+	access_token: string;
+	/** Refresh Token */
+	refresh_token: string;
+}
+
+/** ValidationError */
+export interface ValidationError {
+	/** Location */
+	loc: (string | number)[];
+	/** Message */
+	msg: string;
+	/** Error Type */
+	type: string;
+}
+
 import type {
 	AxiosInstance,
 	AxiosRequestConfig,
@@ -164,10 +218,8 @@ export class HttpClient<SecurityDataType = unknown> {
 }
 
 /**
- * @title Auth Service API
- * @version 1.0.0
- *
- * API для управления сессиями пользователей
+ * @title FastAPI
+ * @version 0.1.0
  */
 export class AuthApi<SecurityDataType extends unknown> {
 	http: HttpClient<SecurityDataType>;
@@ -178,55 +230,14 @@ export class AuthApi<SecurityDataType extends unknown> {
 
 	auth = {
 		/**
-		 * @description Принимает email и пароль, в случае успеха возвращает access_token и refresh_token
+		 * @description Authenticate user with email and password: returns access and refresh tokens.
 		 *
-		 * @name LoginCreate
-		 * @summary Аутентификация пользователя
+		 * @name PostLogin
+		 * @summary Login
 		 * @request POST:/auth/login
 		 */
-		loginCreate: (
-			data: {
-				/**
-				 * Email пользователя
-				 * @minLength 1
-				 * @maxLength 128
-				 * @example "user@example.com"
-				 */
-				email?: string;
-				/**
-				 * Пароль пользователя
-				 * @minLength 8
-				 * @maxLength 64
-				 * @example "password123"
-				 */
-				password?: string;
-			},
-			params: RequestParams = {},
-		) =>
-			this.http.request<
-				{
-					/** Токен доступа */
-					access_token?: string;
-					/** Токен обновления */
-					refresh_token?: string;
-					/** Сообщение */
-					message?: string;
-				},
-				{
-					/** Сообщение */
-					message?: string;
-					/**
-					 * Токен доступа
-					 * @example null
-					 */
-					access_token?: string;
-					/**
-					 * Токен обновления
-					 * @example null
-					 */
-					refresh_token?: string;
-				}
-			>({
+		postLogin: (data: LoginFormModel, params: RequestParams = {}) =>
+			this.http.request<TokensResponseModel, DetailResponseModel | HTTPValidationError>({
 				path: `/auth/login`,
 				method: 'POST',
 				body: data,
@@ -236,115 +247,54 @@ export class AuthApi<SecurityDataType extends unknown> {
 			}),
 
 		/**
-		 * @description Проверяет токен доступа, содержащийся в заголовках запроса и в случае успеха возвращает идентификатор текущего пользователя
+		 * @description Accepts both access and refresh tokens and if they are valid, marks them as black-listed (separately). Expects access token to be present in headers this way: 'Authorization': 'Bearer YOUR-ACCESS-TOKEN'.
 		 *
-		 * @name ValidateCreate
-		 * @summary Валидация токена доступа
-		 * @request POST:/auth/validate
-		 * @secure
-		 */
-		validateCreate: (params: RequestParams = {}) =>
-			this.http.request<
-				{
-					/**
-					 * Сообщение
-					 * @example "success"
-					 */
-					message?: string;
-					/** Идентификатор пользователя, который владеет access_token */
-					user_id?: string;
-				},
-				{
-					/**
-					 * Сообщение
-					 * @example "invalid access_token"
-					 */
-					message?: string;
-					/**
-					 * Идентификатор пользователя, который владеет access_token
-					 * @example null
-					 */
-					user_id?: string;
-				}
-			>({
-				path: `/auth/validate`,
-				method: 'POST',
-				secure: true,
-				format: 'json',
-				...params,
-			}),
-
-		/**
-		 * @description Помещает access_token и refresh_token в чёрный список на бэкенде
-		 *
-		 * @name LogoutCreate
-		 * @summary Завершение сеанса пользователя
+		 * @name PostLogout
+		 * @summary Logout
 		 * @request POST:/auth/logout
 		 * @secure
 		 */
-		logoutCreate: (params: RequestParams = {}) =>
-			this.http.request<
-				{
-					/** Сообщение */
-					message?: string;
-				},
-				{
-					/** Сообщение */
-					message?: string;
-				}
-			>({
+		postLogout: (data: RefreshTokenBodyModel, params: RequestParams = {}) =>
+			this.http.request<DetailResponseModel, HTTPValidationError>({
 				path: `/auth/logout`,
 				method: 'POST',
+				body: data,
 				secure: true,
+				type: ContentType.Json,
 				format: 'json',
 				...params,
 			}),
 
 		/**
-		 * @description Обновляет access_token и refresh_token в куках с использованием предоставленного refresh_token
+		 * @description Uses refresh token to get new access and refresh tokens. Marks old refresh token as black-listed until it expires.
 		 *
-		 * @name RefreshCreate
-		 * @summary Обновление токенов
+		 * @name PostRefresh
+		 * @summary Refresh
 		 * @request POST:/auth/refresh
 		 */
-		refreshCreate: (
-			data: {
-				/**
-				 * Токен доступа
-				 * @format string
-				 */
-				refresh_token?: string;
-			},
-			params: RequestParams = {},
-		) =>
-			this.http.request<
-				{
-					/** Токен доступа */
-					access_token?: string;
-					/** Токен доступа */
-					refresh_token?: string;
-					/** Сообщение */
-					message?: string;
-				},
-				{
-					/**
-					 * Токен доступа
-					 * @example null
-					 */
-					access_token?: string;
-					/**
-					 * Токен доступа
-					 * @example null
-					 */
-					refresh_token?: string;
-					/** Сообщение */
-					message?: string;
-				}
-			>({
+		postRefresh: (data: RefreshTokenBodyModel, params: RequestParams = {}) =>
+			this.http.request<TokensResponseModel, DetailResponseModel | HTTPValidationError>({
 				path: `/auth/refresh`,
 				method: 'POST',
 				body: data,
 				type: ContentType.Json,
+				format: 'json',
+				...params,
+			}),
+
+		/**
+		 * @description Validates access token in request. Expects access token to be present in headers this way: 'Authorization': 'Bearer YOUR-ACCESS-TOKEN'.
+		 *
+		 * @name PostValidate
+		 * @summary Validate
+		 * @request POST:/auth/validate
+		 * @secure
+		 */
+		postValidate: (params: RequestParams = {}) =>
+			this.http.request<DetailResponseModel, DetailResponseModel>({
+				path: `/auth/validate`,
+				method: 'POST',
+				secure: true,
 				format: 'json',
 				...params,
 			}),

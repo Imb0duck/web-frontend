@@ -10,5 +10,5 @@ export function formikValidateOnMountFunc<T>(formikRef: MutableRefObject<FormikP
 		console.log('formikRef is null');
 		return;
 	}
-	formikRef.current.validateForm().then((fake) => ({}));
+	formikRef.current.validateForm().then(() => ({}));
 }
