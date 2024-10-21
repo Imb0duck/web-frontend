@@ -12,7 +12,7 @@ type HomePropsType = {
 
 const Home: React.FC<HomePropsType> = ({ isAuth, onProfileClick, onHomeClick, onLoginClick }) => {
 	return (
-		<div className={style.home}>
+		<div className={style.wrapper}>
 			<Header
 				isAuth={isAuth}
 				onProfileClick={onProfileClick}
