@@ -22,8 +22,8 @@ const Header: React.FC<HeaderPropsType> = ({
 				<h1 onClick={onHomeClick}>FANFARE</h1>
 			</div>
 			<div className={style.searchWrapper}>
-				<input type="text" placeholder="Поиск магазина" className={style.searchInput} />
-				<button className={style.searchButton}>
+				<input type="text" placeholder="Поиск магазина" />
+				<button>
 					<img src={search} alt="search" />
 				</button>
 			</div>

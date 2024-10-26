@@ -1,50 +1,98 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import LoginContainer from './components/login/LoginContainer';
 import HomeContainer from './components/home/HomeContainer';
 import style from './App.module.scss';
 import { RegisterConfirm, RegisterContainer } from './components/register/RegisterContainer';
+import EmailVerificationContainer from './components/emailverification/EmailVerificationContainer';
+import { AxiosInstance, userApi } from './api/API';
+import { useAppStore } from './zustand/AppStore';
+import { useAuthStore } from './zustand/AuthStore';
+import { useUserStore } from './zustand/UserStore';
 
-const App: React.FC = () => {
+const AppContainer: React.FC = () => {
 	return (
-		<BrowserRouter>
-			<Routes>
-				<Route
-					path={'/login'}
-					element={
-						<div className={style.loginPage}>
-							<LoginContainer />
-						</div>
-					}
-				/>
-				<Route
-					path={'/register'}
-					element={
-						<div className={style.registerPage}>
-							<RegisterContainer />
-						</div>
-					}
-				/>
-				<Route
-					path={'/confirm'}
-					element={
-						<div className={style.registerPage}>
-							<RegisterConfirm />
-						</div>
-					}
-				/>
-				<Route
-					path={'/home'}
-					element={
-						<div className={style.homePage}>
-							<HomeContainer />
-						</div>
-					}
-				/>
-				<Route path={'*'} element={<Navigate to={'/login'} />} />
-			</Routes>
-		</BrowserRouter>
+		<AxiosInstance>
+			<App />
+		</AxiosInstance>
 	);
 };
 
-export default App;
+const App: React.FC = () => {
+	const { isInitialized, setIsInitialized } = useAppStore();
+	const { setIsAuth } = useAuthStore();
+	const { setUserData } = useUserStore();
+
+	useEffect(() => {
+		const fetchData = async () => {
+			try {
+				const response = await userApi.users.getMeInfo();
+				setUserData(response.data.user);
+				setIsAuth(true);
+			} catch (e) {
+				// we end up here when request auth/me faulted with code 401 (or 422) in that case we must set flag and do nothing because initialization ended
+			} finally {
+				setIsInitialized(true);
+			}
+		};
+
+		fetchData().then(() => ({}));
+	}, [setIsInitialized, setIsAuth, setUserData]);
+
+	if (!isInitialized) {
+		return <></>;
+	}
+
+	return (
+		<div>
+			<BrowserRouter>
+				<Routes>
+					<Route
+						path={'/verify-email/:code'}
+						element={
+							<div className={style.registrationFinalPage}>
+								<EmailVerificationContainer />
+							</div>
+						}
+					/>
+
+					<Route
+						path={'/login'}
+						element={
+							<div className={style.loginPage}>
+								<LoginContainer />
+							</div>
+						}
+					/>
+					<Route
+						path={'/register'}
+						element={
+							<div className={style.registerPage}>
+								<RegisterContainer />
+							</div>
+						}
+					/>
+					<Route
+						path={'/confirm'}
+						element={
+							<div className={style.registrationFinalPage}>
+								<RegisterConfirm />
+							</div>
+						}
+					/>
+					<Route
+						path={'/home'}
+						element={
+							<div className={style.homePage}>
+								<HomeContainer />
+							</div>
+						}
+					/>
+					<Route path={'*'} element={<Navigate to={'/login'} />} />
+				</Routes>
+			</BrowserRouter>
+		</div>
+	);
+};
+
+export default AppContainer;

@@ -1,8 +1,8 @@
 import React from 'react';
 import { useAuthStore } from '../../zustand/AuthStore';
 import { useRegisterStore } from '../../zustand/RegisterStore';
-import { NavLink } from 'react-router-dom';
 import Register from './Register';
+import style from './register.module.scss';
 
 export const RegisterContainer: React.FC = () => {
 	const { isFetching, setIsFetching, register } = useRegisterStore(),
@@ -24,12 +24,15 @@ export const RegisterContainer: React.FC = () => {
 
 export const RegisterConfirm: React.FC = () => {
 	return (
-		<div>
-			<p>
-				Письмо для подтверждения регистрации отправлено. Если письмо не пришло, попробуйте
-				восстановить пароль.
+		<div className={style.confirmPage}>
+			<header>
+				<h1>FANFARE</h1>
+			</header>
+
+			<p className={style.msg}>
+				Проверьте вашу почту для подтверждения аккаунта. Если в течение продолжительного
+				времени письмо не придёт, восстановите пароль.
 			</p>
-			<NavLink to={'/login'}>На страницу входа</NavLink>
 		</div>
 	);
 };

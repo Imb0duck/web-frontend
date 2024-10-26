@@ -1,3 +1,6 @@
+$linear-gradient-background: linear-gradient(90deg, #e9b3ff 0%, #6180ff 100%);
+$default-font-family: 'Orelega One';
+
 .loginPage {
 	display: flex;
 	justify-content: center;
@@ -9,14 +12,11 @@
 }
 
 .registerPage {
-	$default-font-family: 'Orelega One';
-	$gradient-background: linear-gradient(90deg, #e9b3ff 0%, #6180ff 100%);
-
 	display: flex;
 	justify-content: center;
 	align-items: center;
 	min-height: 100vh;
-	background: $gradient-background no-repeat center;
+	background: $linear-gradient-background no-repeat center;
 	background-size: cover;
 	font-family: $default-font-family;
 	font-size: 20px;
@@ -25,4 +25,15 @@
 
 .homePage {
 	background: radial-gradient(57.56% 57.56% at 50% 50%, #e9b2ff 0%, #cc73f0 100%);
+}
+
+.registrationFinalPage {
+	display: flex;
+	justify-content: center;
+	min-height: 100vh;
+	background: $linear-gradient-background no-repeat center;
+	background-size: cover;
+	font-family: $default-font-family;
+	font-size: 20px;
+	text-align: center;
 }
