@@ -2,6 +2,13 @@
 
 ## Running a local copy
 
+### Environment file
+You must configure .env file in root of the project. Example [here](./example.env)
+
+* VITE_NODE_ENV [local | production] mode of working with API
+* VITE_API_URL is url for requests to API (for production mode)
+* VITE_LOCAL_API_URL is url for requests to API (for local mode)
+
 ### Install Dependencies
 
 Make sure you have [pnpm](https://pnpm.io/) installed. Then, run the following command to install the required dependencies:

@@ -2,22 +2,29 @@ import React from 'react';
 import { useLoginStore } from '../../zustand/LoginStore';
 import { useAuthStore } from '../../zustand/AuthStore';
 import Login from './Login';
+import { useUserStore } from '../../zustand/UserStore';
 
 const LoginContainer: React.FC = () => {
 	const { login, isFetching, isAuthError, errorMsg, setIsFetching, setErrorMsg } =
 			useLoginStore(),
-		{ getUserData, isAuth } = useAuthStore();
+		{ getUserData, setIsAuth, isAuth } = useAuthStore();
+
+	const { setUserData } = useUserStore();
 
 	const loginUser = async (email: string, password: string) => {
-		try {
-			await login(email, password);
-			await getUserData();
-		} catch (_e) {
-			const e = _e as Error;
-			if (e.message === '401') {
-				setErrorMsg('Неправильная почта или пароль');
+		const isSuccess = await login(email, password);
+		if (isSuccess) {
+			const result = await getUserData();
+			if (result) {
+				setUserData(result);
+				setIsAuth(true);
+			} else {
+				setErrorMsg('Произошла ошибка. Попробуйте еще раз');
 			}
+		} else {
+			setErrorMsg('Неправильная почта или пароль');
 		}
+
 		setIsFetching(false);
 	};
 

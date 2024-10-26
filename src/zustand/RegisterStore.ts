@@ -1,12 +1,14 @@
 import { create } from 'zustand/react';
+import { userApi } from '../api/API';
 
 interface RegisterStore {
 	isFetching: boolean;
 	setIsFetching: (isFetching: boolean) => void;
+
 	register: (
 		firstName: string,
 		lastName: string,
-		login: string,
+		email: string,
 		birthdate: string,
 		password: string,
 	) => Promise<void>;
@@ -22,13 +24,18 @@ export const useRegisterStore = create<RegisterStore>()((set) => ({
 	register: async (
 		firstName: string,
 		lastName: string,
-		login: string,
+		email: string,
 		birthdate: string,
 		password: string,
 	) => {
 		set((state) => ({ ...state, isFetching: true }));
-		// TODO replace when api spec will be ready
-		// await userApi.registerUser(firstName, lastName, login, birthdate, password);
-		await new Promise((resolve) => setTimeout(resolve, 1000));
+		await userApi.users.postCreateUser({
+			first_name: firstName,
+			last_name: lastName,
+			email: email,
+			password: password,
+			birthdate: birthdate,
+		});
+		// error codes: 422. Never achieve
 	},
 }));
