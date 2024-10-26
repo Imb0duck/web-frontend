@@ -66,11 +66,13 @@ const EmailVerification: React.FC<PropsType> = ({
 				<h1>FANFARE</h1>
 			</header>
 
-			<p>Аккаунт успешно подтвержден</p>
-			<div>
-				<NavLink to={toLoginPagePath}>
-					<button className={style.buttonStyle}>Войти</button>
-				</NavLink>
+			<div className={style.msg}>
+				<p>Аккаунт успешно подтвержден</p>
+				<div>
+					<NavLink to={toLoginPagePath}>
+						<button className={style.buttonStyle}>Войти</button>
+					</NavLink>
+				</div>
 			</div>
 		</div>
 	);
