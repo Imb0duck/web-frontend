@@ -1,12 +1,11 @@
 @use 'sass:math';
+@import '../../styles/common';
 
 @function forms-padding() {
 	@return math.div(100% - $input-field-len, 2);
 }
 
 $input-field-len: 77%;
-
-@import '../../styles/common';
 
 .wrapper {
 	min-width: 600px;
