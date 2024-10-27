@@ -1,4 +1,4 @@
-$store-name-font-family: 'Orelega One', sans-serif;
+@import '../../../../styles/common';
 
 .storeCard {
 	display: flex;
@@ -21,7 +21,7 @@ $store-name-font-family: 'Orelega One', sans-serif;
 
 // TODO: Корректно обрабатывать названия, которые не помещаются в одной строке. На момент написания комментария в дизайне не отрисовано.
 .storeName {
-	font-family: $store-name-font-family;
+	font-family: $default-font-family;
 	font-size: 40px;
 	line-height: 43.61px;
 	text-align: center;
