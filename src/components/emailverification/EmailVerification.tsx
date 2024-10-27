@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Preloader from '../assets/preloader/Preloader';
 import style from './emailVerification.module.scss';
 import { NavLink } from 'react-router-dom';
+import Logo from '../assets/header/Logo';
 
 type PropsType = {
 	code: string;
@@ -31,9 +32,8 @@ const EmailVerification: React.FC<PropsType> = ({
 	if (!isSuccess && !isError) {
 		return (
 			<div className={style.wrapper}>
-				<header>
-					<h1>FANFARE</h1>
-				</header>
+				<Logo />
+
 				<div className={style.preloader}>
 					<Preloader />
 				</div>
@@ -44,9 +44,7 @@ const EmailVerification: React.FC<PropsType> = ({
 	if (isError) {
 		return (
 			<div className={style.wrapper}>
-				<header>
-					<h1>FANFARE</h1>
-				</header>
+				<Logo />
 
 				<div className={style.msg}>
 					<p>Ссылка, которая привела вас сюда, скорее всего устарела.</p>
@@ -62,9 +60,7 @@ const EmailVerification: React.FC<PropsType> = ({
 
 	return (
 		<div className={style.wrapper}>
-			<header>
-				<h1>FANFARE</h1>
-			</header>
+			<Logo />
 
 			<div className={style.msg}>
 				<p>Аккаунт успешно подтвержден</p>

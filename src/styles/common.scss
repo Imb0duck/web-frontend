@@ -1,0 +1,40 @@
+$main-header-font-family: 'Lilita One', serif;
+$default-font-family: 'Alegreya SC';
+$default-font-family-sans: 'Alegreya Sans SC';
+$default-buttons-text-color: #19094a;
+$default-buttons-background-color: #d8eaf6;
+$headers-color: #19094a;
+$default-placeholder-color: #aeaeb2;
+$error-color: #f00;
+$disabled-background-button-color: #cfcfcf;
+$default-shadows: drop-shadow(0 0 12.68px #fff) drop-shadow(0 0 15.36px #fff);
+$linear-gradient-background: linear-gradient(90deg, #e9b3ff 0%, #6180ff 100%);
+$radial-gradient-background: radial-gradient(57.56% 57.56% at 50% 50%, #e9b2ff 0%, #cc73f0 100%);
+
+@mixin default-header($font-size) {
+	font-family: $main-header-font-family;
+	color: $headers-color;
+
+	h1 {
+		font-size: $font-size;
+		text-align: center;
+		font-weight: normal;
+		filter: $default-shadows;
+	}
+}
+
+@mixin default-button(
+	$height,
+	$radius: 44px,
+	$text-color: $default-buttons-text-color,
+	$background-color: $default-buttons-background-color
+) {
+	font-family: $default-font-family;
+	color: $text-color;
+	background: $background-color;
+	border-radius: $radius;
+	border-width: 0;
+	cursor: pointer;
+	text-align: center;
+	height: $height;
+}

@@ -3,6 +3,7 @@ import { useAuthStore } from '../../zustand/AuthStore';
 import { useRegisterStore } from '../../zustand/RegisterStore';
 import Register from './Register';
 import style from './register.module.scss';
+import Logo from '../assets/header/Logo';
 
 export const RegisterContainer: React.FC = () => {
 	const { isFetching, setIsFetching, register } = useRegisterStore(),
@@ -25,11 +26,9 @@ export const RegisterContainer: React.FC = () => {
 export const RegisterConfirm: React.FC = () => {
 	return (
 		<div className={style.confirmPage}>
-			<header>
-				<h1>FANFARE</h1>
-			</header>
+			<Logo />
 
-			<p className={style.msg}>
+			<p>
 				Проверьте вашу почту для подтверждения аккаунта. Если в течение продолжительного
 				времени письмо не придёт, восстановите пароль.
 			</p>

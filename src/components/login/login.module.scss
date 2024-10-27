@@ -1,29 +1,17 @@
-$default-font-family: 'Orelega One';
-$error-font-family: 'Irish Grover';
-$main-header-font-family: 'Lilita One', serif;
-$disabled-background-button-color: #949294;
-$headers-color: #19094a;
-$placeholder-color: #aeaeb2;
-$error-color: #f00;
-$input-field-len: 70%;
-$gradient-background: radial-gradient(
-	ellipse farthest-corner at 50% 50%,
-	rgb(233 178 255 / 100%) 28.2%,
-	rgb(204 115 240 / 100%) 100%
-);
-
 @use 'sass:math';
+@import '../../styles/common';
 
 @function forms-padding() {
 	@return math.div(100% - $input-field-len, 2);
 }
 
+$input-field-len: 70%;
+
 .wrapper {
 	min-width: 400px;
 	max-width: 600px;
 	width: 30%;
-	background: $gradient-background;
-	font-family: $default-font-family;
+	background: $radial-gradient-background;
 	font-size: 64px;
 	border-radius: 39px;
 	border-width: medium;
@@ -36,24 +24,11 @@ $gradient-background: radial-gradient(
 		padding-top: 2%;
 		text-align: center;
 		font-weight: normal;
+		font-family: $default-font-family-sans;
 	}
 
 	footer {
 		padding-top: 10%;
-	}
-
-	.nameBlock {
-		padding-top: 3%;
-		width: 100%;
-		margin: auto;
-		filter: drop-shadow(0 0 12.68px #fff) drop-shadow(0 0 15.36px #fff);
-
-		h1 {
-			font-family: $main-header-font-family;
-			color: $headers-color;
-			font-size: 1em;
-			text-align: center;
-		}
 	}
 
 	.inputBox {
@@ -77,7 +52,7 @@ $gradient-background: radial-gradient(
 			font-family: $default-font-family;
 
 			&::placeholder {
-				color: $placeholder-color;
+				color: $default-placeholder-color;
 				text-align: left;
 			}
 
@@ -87,7 +62,6 @@ $gradient-background: radial-gradient(
 		}
 
 		.error {
-			font-family: $error-font-family;
 			font-size: 0.3em;
 			position: absolute;
 			color: $error-color;
@@ -100,10 +74,10 @@ $gradient-background: radial-gradient(
 		position: relative;
 		padding-top: 2%;
 		height: 30px;
+		font-family: $default-font-family;
 
 		div {
 			position: absolute;
-			font-family: $error-font-family;
 			font-size: 20px;
 			color: $error-color;
 			left: forms-padding();
@@ -112,19 +86,13 @@ $gradient-background: radial-gradient(
 	}
 
 	.loginBtn {
-		border-radius: 44px;
-		border-width: 0;
-		font-size: 0.55em;
+		@include default-button(60px);
+
+		font-size: 0.58em;
 		width: 30%;
 		position: relative;
 		left: 35%;
-		background-color: #d8eaf6;
-		color: #19094a;
-		font-family: $default-font-family;
 		margin-top: 4%;
-		cursor: pointer;
-		text-align: center;
-		height: 60px;
 
 		&:disabled {
 			background-color: $disabled-background-button-color;
@@ -132,18 +100,12 @@ $gradient-background: radial-gradient(
 	}
 
 	.registerBtn {
-		border-radius: 39px;
-		border-width: 0;
+		@include default-button(40px, 39px, #fff, #8e8e93);
+
 		font-size: 1.5rem;
 		width: 60%;
 		position: relative;
 		left: 20%;
-		background-color: #8e8e93;
-		color: #fff;
-		font-family: $default-font-family;
 		margin-top: 5%;
-		cursor: pointer;
-		text-align: center;
-		height: 40px;
 	}
 }
