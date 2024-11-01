@@ -48,7 +48,7 @@ const App: React.FC = () => {
 			<BrowserRouter>
 				<Routes>
 					<Route
-						path={'/verify-email/:code'}
+						path={'/email-verification/:code'}
 						element={
 							<div className={style.registrationFinalPage}>
 								<EmailVerificationContainer />
