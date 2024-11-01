@@ -1,7 +1,7 @@
-@import '../../../styles/common';
+@use '../../../styles/common.scss';
 
 .logo {
-	@include default-header(64px);
+	@include common.default-header(64px);
 
 	padding-top: 0.5em;
 	width: 100%;

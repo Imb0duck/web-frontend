@@ -1,14 +1,14 @@
-@import '../../styles/common';
+@use '../../styles/common';
 
 .wrapper {
-	font-family: $default-font-family;
+	font-family: common.$default-font-family;
 	font-size: 64px;
 
 	.msg {
 		padding-top: 10%;
 
 		.buttonStyle {
-			@include default-button(60px);
+			@include common.default-button(60px);
 
 			min-width: 200px;
 			font-size: 0.4em;

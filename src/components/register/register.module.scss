@@ -1,5 +1,5 @@
 @use 'sass:math';
-@import '../../styles/common';
+@use '../../styles/common.scss';
 
 @function forms-padding() {
 	@return math.div(100% - $input-field-len, 2);
@@ -11,13 +11,13 @@ $input-field-len: 77%;
 	min-width: 600px;
 	max-width: 800px;
 	width: 30%;
-	font-family: $default-font-family;
+	font-family: common.$default-font-family;
 	font-size: 64px;
 	font-weight: normal;
 
 	h2 {
-		font-family: $default-font-family-sans;
-		color: $headers-color;
+		font-family: common.$default-font-family-sans;
+		color: common.$headers-color;
 		font-size: 1em;
 		font-weight: normal;
 		padding-top: 0.75em;
@@ -61,7 +61,7 @@ $input-field-len: 77%;
 		.input {
 			background-color: white;
 			font-size: 0.375em;
-			font-family: $default-font-family;
+			font-family: common.$default-font-family;
 			border-radius: 15px;
 			border-width: 0;
 			width: $input-field-len;
@@ -73,7 +73,7 @@ $input-field-len: 77%;
 			left: forms-padding();
 
 			&::placeholder {
-				color: $default-placeholder-color;
+				color: common.$default-placeholder-color;
 				text-align: left;
 				padding-left: 2%;
 			}
@@ -84,17 +84,17 @@ $input-field-len: 77%;
 		}
 
 		.error {
-			font-family: $default-font-family;
+			font-family: common.$default-font-family;
 			font-size: 0.3125em;
 			position: absolute;
-			color: $error-color;
+			color: common.$error-color;
 			top: 0;
 			left: forms-padding();
 		}
 	}
 
 	.registerBtn {
-		@include default-button(45px);
+		@include common.default-button(45px);
 
 		width: 40%;
 		position: relative;
@@ -103,13 +103,13 @@ $input-field-len: 77%;
 
 		&:disabled {
 			color: #6d6d6e;
-			background-color: $disabled-background-button-color;
+			background-color: common.$disabled-background-button-color;
 		}
 	}
 }
 
 .confirmPage {
-	font-family: $default-font-family;
+	font-family: common.$default-font-family;
 	font-size: 64px;
 
 	p {

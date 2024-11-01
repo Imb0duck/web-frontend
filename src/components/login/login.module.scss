@@ -1,5 +1,5 @@
 @use 'sass:math';
-@import '../../styles/common';
+@use '../../styles/common';
 
 @function forms-padding() {
 	@return math.div(100% - $input-field-len, 2);
@@ -11,7 +11,7 @@ $input-field-len: 70%;
 	min-width: 400px;
 	max-width: 600px;
 	width: 30%;
-	background: $radial-gradient-background;
+	background: common.$radial-gradient-background;
 	font-size: 64px;
 	border-radius: 39px;
 	border-width: medium;
@@ -19,12 +19,12 @@ $input-field-len: 70%;
 	border-style: solid;
 
 	h2 {
-		color: $headers-color;
+		color: common.$headers-color;
 		font-size: 0.75em;
 		padding-top: 2%;
 		text-align: center;
 		font-weight: normal;
-		font-family: $default-font-family-sans;
+		font-family: common.$default-font-family-sans;
 	}
 
 	footer {
@@ -49,10 +49,10 @@ $input-field-len: 70%;
 			position: absolute;
 			bottom: 0;
 			left: forms-padding();
-			font-family: $default-font-family;
+			font-family: common.$default-font-family;
 
 			&::placeholder {
-				color: $default-placeholder-color;
+				color: common.$default-placeholder-color;
 				text-align: left;
 			}
 
@@ -64,7 +64,7 @@ $input-field-len: 70%;
 		.error {
 			font-size: 0.3em;
 			position: absolute;
-			color: $error-color;
+			color: common.$error-color;
 			top: 0;
 			left: forms-padding();
 		}
@@ -74,19 +74,19 @@ $input-field-len: 70%;
 		position: relative;
 		padding-top: 2%;
 		height: 30px;
-		font-family: $default-font-family;
+		font-family: common.$default-font-family;
 
 		div {
 			position: absolute;
 			font-size: 20px;
-			color: $error-color;
+			color: common.$error-color;
 			left: forms-padding();
 			top: 1%;
 		}
 	}
 
 	.loginBtn {
-		@include default-button(60px);
+		@include common.default-button(60px);
 
 		font-size: 0.58em;
 		width: 30%;
@@ -95,12 +95,12 @@ $input-field-len: 70%;
 		margin-top: 4%;
 
 		&:disabled {
-			background-color: $disabled-background-button-color;
+			background-color: common.$disabled-background-button-color;
 		}
 	}
 
 	.registerBtn {
-		@include default-button(40px, 39px, #fff, #8e8e93);
+		@include common.default-button(40px, 39px, #fff, #8e8e93);
 
 		font-size: 1.5rem;
 		width: 60%;

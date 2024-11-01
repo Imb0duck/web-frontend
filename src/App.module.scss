@@ -1,4 +1,4 @@
-@import './styles/common';
+@use 'styles/common';
 
 .loginPage {
 	display: flex;
@@ -15,20 +15,20 @@
 	justify-content: center;
 	align-items: center;
 	min-height: 100vh;
-	background: $linear-gradient-background no-repeat center;
+	background: common.$linear-gradient-background no-repeat center;
 	background-size: cover;
 	text-align: center;
 }
 
 .homePage {
-	background: $radial-gradient-background;
+	background: common.$radial-gradient-background;
 }
 
 .registrationFinalPage {
 	display: flex;
 	justify-content: center;
 	min-height: 100vh;
-	background: $linear-gradient-background no-repeat center;
+	background: common.$linear-gradient-background no-repeat center;
 	background-size: cover;
 	text-align: center;
 }

@@ -1,4 +1,4 @@
-@import '../../../../styles/common';
+@use '../../../../styles/common.scss';
 
 .storeCard {
 	display: flex;
@@ -21,7 +21,7 @@
 
 // TODO: Корректно обрабатывать названия, которые не помещаются в одной строке. На момент написания комментария в дизайне не отрисовано.
 .storeName {
-	font-family: $default-font-family;
+	font-family: common.$default-font-family;
 	font-size: 40px;
 	line-height: 43.61px;
 	text-align: center;
