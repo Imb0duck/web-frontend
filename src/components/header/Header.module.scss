@@ -1,4 +1,4 @@
-@import '../../styles/common';
+@use '../../styles/common.scss';
 
 $header-height: 181px;
 
@@ -23,10 +23,10 @@ $header-height: 181px;
 
 .nameBlock {
 	padding-left: 10%;
-	filter: $default-shadows;
+	filter: common.$default-shadows;
 
 	h1 {
-		font-family: $main-header-font-family;
+		font-family: common.$main-header-font-family;
 		font-size: 64px;
 		font-weight: 400;
 		line-height: 73.15px;
