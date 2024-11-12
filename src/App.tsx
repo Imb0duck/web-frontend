@@ -47,7 +47,12 @@ const App: React.FC = () => {
 
 	return (
 		<div>
-			<BrowserRouter>
+			<BrowserRouter
+				future={{
+					// eslint-disable-next-line @typescript-eslint/naming-convention
+					v7_startTransition: true,
+				}}
+			>
 				<Routes>
 					<Route
 						path={'/email-verification/:code'}
