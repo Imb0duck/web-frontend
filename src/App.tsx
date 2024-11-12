@@ -54,14 +54,7 @@ const App: React.FC = () => {
 				}}
 			>
 				<Routes>
-					<Route
-						path={'/'}
-						element={
-							<div className={style.homePage}>
-								<HomeContainer />
-							</div>
-						}
-					/>
+					<Route path={'/'} element={<Navigate to={'/home'} />} />
 					<Route
 						path={'/email-verification/:code'}
 						element={
