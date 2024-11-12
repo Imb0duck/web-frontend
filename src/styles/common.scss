@@ -10,6 +10,9 @@ $disabled-background-button-color: #cfcfcf;
 $default-shadows: drop-shadow(0 0 12.68px #fff) drop-shadow(0 0 15.36px #fff);
 $linear-gradient-background: linear-gradient(90deg, #e9b3ff 0%, #6180ff 100%);
 $radial-gradient-background: radial-gradient(57.56% 57.56% at 50% 50%, #e9b2ff 0%, #cc73f0 100%);
+$dark-blue: #19094a;
+$gray: #676767;
+$dark-blue-gray: #695e8c;
 
 @mixin default-header($font-size) {
 	font-family: $main-header-font-family;
@@ -37,4 +40,24 @@ $radial-gradient-background: radial-gradient(57.56% 57.56% at 50% 50%, #e9b2ff 0
 	cursor: pointer;
 	text-align: center;
 	height: $height;
+}
+
+@mixin number-in-circle($circleColor, $width, $textColor, $fontSize, $fontFamily) {
+	display: flex;
+	width: $width;
+	align-items: center;
+	justify-content: center;
+	aspect-ratio: 1 / 1;
+	border-radius: 50%;
+	border: 2px solid $circleColor;
+	background-color: $circleColor;
+	font-family: $fontFamily;
+	font-size: $fontSize;
+	color: $textColor;
+}
+
+@mixin no-overflow {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }

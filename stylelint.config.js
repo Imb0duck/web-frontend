@@ -6,5 +6,6 @@ module.exports = {
 		'scss/at-rule-no-unknown': true,
 		'function-no-unknown': null,
 		'no-invalid-position-at-import-rule': null,
+		'media-query-no-invalid': null,
 	},
 };
