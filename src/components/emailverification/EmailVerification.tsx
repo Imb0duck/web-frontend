@@ -8,14 +8,14 @@ type PropsType = {
 	code: string;
 	verifyEmail: (code: string) => Promise<boolean>;
 	toLoginPagePath: string;
-	toMainPagePath: string;
+	toRegisterPagePath: string;
 };
 
 const EmailVerification: React.FC<PropsType> = ({
 	code,
 	verifyEmail,
 	toLoginPagePath,
-	toMainPagePath,
+	toRegisterPagePath,
 }) => {
 	const [isSuccess, setIsSuccess] = useState(false);
 	const [isError, setIsError] = useState(false);
@@ -49,8 +49,8 @@ const EmailVerification: React.FC<PropsType> = ({
 				<div className={style.msg}>
 					<p>Ссылка, которая привела вас сюда, скорее всего устарела.</p>
 					<div>
-						<NavLink to={toMainPagePath}>
-							<button className={style.buttonStyle}>На главную</button>
+						<NavLink to={toRegisterPagePath}>
+							<button className={style.buttonStyle}>Регистрация</button>
 						</NavLink>
 					</div>
 				</div>
