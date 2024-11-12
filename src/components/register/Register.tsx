@@ -27,7 +27,7 @@ type RegisterPropsType = {
 
 const Register: React.FC<RegisterPropsType> = ({ registerUser, isAuth, isFetching }) => {
 	if (isAuth) {
-		return <Navigate to={'/main'} />;
+		return <Navigate to={'/profile'} />;
 	}
 
 	return (
