@@ -1,36 +1,32 @@
 import React from 'react';
 import style from './Header.module.scss';
 import search from '../../assets/search.svg';
-import person_circle from '../../assets/profile.svg';
 
 type HeaderPropsType = {
-	isAuth: boolean;
-	onProfileClick: () => void;
 	onHomeClick: () => void;
-	onLoginClick: () => void;
+	// eslint-disable-next-line @typescript-eslint/naming-convention
+	Content?: JSX.Element;
 };
 
 const Header: React.FC<HeaderPropsType> = ({
-	isAuth,
-	onProfileClick,
 	onHomeClick,
-	onLoginClick,
+	// eslint-disable-next-line @typescript-eslint/naming-convention
+	Content,
 }) => {
 	return (
 		<div className={style.header}>
 			<div className={style.nameBlock}>
 				<h1 onClick={onHomeClick}>FANFARE</h1>
 			</div>
+
 			<div className={style.searchWrapper}>
 				<input type="text" placeholder="Поиск магазина" />
 				<button>
 					<img src={search} alt="search" />
 				</button>
 			</div>
-			<div className={style.profileButton} onClick={isAuth ? onProfileClick : onLoginClick}>
-				<img src={person_circle} alt="profile" />
-				<div>{isAuth ? 'Личный кабинет' : 'Войти'}</div>
-			</div>
+
+			<div className={style.content}>{Content}</div>
 		</div>
 	);
 };

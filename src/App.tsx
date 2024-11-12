@@ -9,6 +9,8 @@ import { AxiosInstance, userApi } from './api/API';
 import { useAppStore } from './zustand/AppStore';
 import { useAuthStore } from './zustand/AuthStore';
 import { useUserStore } from './zustand/UserStore';
+import ProfileContainer from './components/profile/ProfileContainer';
+import PageNotFound from './components/pagenotfound/PageNotFound';
 
 const AppContainer: React.FC = () => {
 	return (
@@ -88,7 +90,16 @@ const App: React.FC = () => {
 							</div>
 						}
 					/>
-					<Route path={'*'} element={<Navigate to={'/login'} />} />
+					<Route
+						path={'/profile'}
+						element={
+							<div className={style.profilePage}>
+								<ProfileContainer />
+							</div>
+						}
+					/>
+					<Route path={'/404'} element={<PageNotFound />} />
+					<Route path={'*'} element={<Navigate to={'/404'} />} />
 				</Routes>
 			</BrowserRouter>
 		</div>

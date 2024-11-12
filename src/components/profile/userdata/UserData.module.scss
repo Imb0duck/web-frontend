@@ -1,0 +1,74 @@
+@use '../../../styles/common.scss';
+
+.wrapper {
+	display: flex;
+	flex-flow: row nowrap;
+	flex: 0 auto;
+
+	.userCardWrapper {
+		display: flex;
+		flex-flow: column nowrap;
+
+		.card {
+			min-width: 400px;
+			width: 25%;
+		}
+
+		.sellerButton {
+			padding-top: 1em;
+
+			button {
+				font-size: 20px;
+				font-family: common.$default-font-family;
+				color: common.$dark-blue;
+				background-color: #efcefa;
+				border-radius: 10px;
+				border-width: 0;
+				width: 300px;
+			}
+		}
+	}
+
+	.socNetworks {
+		display: flex;
+		flex-flow: row nowrap;
+		justify-content: flex-end;
+		flex: 1 auto;
+		padding-left: 10%;
+
+		.socNetCard {
+			width: 300px;
+			height: 100%;
+		}
+
+		.cardPaddingWrapper {
+			padding-right: 5%;
+		}
+	}
+}
+
+@media (width < 1200px) {
+	.wrapper {
+		flex-flow: column nowrap;
+
+		.socNetworks {
+			padding-top: 40px;
+			flex-flow: row nowrap;
+			justify-content: flex-start;
+			padding-left: 0;
+		}
+	}
+}
+
+@media (width < 700px) {
+	.wrapper {
+		flex-flow: column nowrap;
+
+		.socNetworks {
+			padding-top: 2em;
+			flex-flow: column nowrap;
+			align-self: center;
+			padding-left: 0;
+		}
+	}
+}

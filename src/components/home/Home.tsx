@@ -1,7 +1,8 @@
 import React from 'react';
-import Header from '../header/Header';
 import style from './Home.module.scss';
 import StoreContainer from './store/StoreContainer';
+import Header from '../header/Header';
+import LoginOrProfile from '../header/templates/LoginOrProfile';
 
 type HomePropsType = {
 	isAuth: boolean;
@@ -11,14 +12,18 @@ type HomePropsType = {
 };
 
 const Home: React.FC<HomePropsType> = ({ isAuth, onProfileClick, onHomeClick, onLoginClick }) => {
+	const content = (
+		<LoginOrProfile
+			isAuth={isAuth}
+			onProfileClick={onProfileClick}
+			onLoginClick={onLoginClick}
+		/>
+	);
 	return (
 		<div className={style.wrapper}>
-			<Header
-				isAuth={isAuth}
-				onProfileClick={onProfileClick}
-				onHomeClick={onHomeClick}
-				onLoginClick={onLoginClick}
-			/>
+			<header>
+				<Header onHomeClick={onHomeClick} Content={content} />
+			</header>
 			<StoreContainer />
 		</div>
 	);
