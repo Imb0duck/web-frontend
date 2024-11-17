@@ -6,8 +6,8 @@ import { UserApi } from './UserApi';
 import { useEffect, useState } from 'react';
 import { useAppStore } from '../zustand/AppStore';
 
-export const REFRESH_TOKEN_NAME = 'refresh_token';
-export const ACCESS_TOKEN_NAME = 'access_token';
+export const REFRESH_TOKEN = 'refresh_token';
+export const ACCESS_TOKEN = 'access_token';
 
 export enum AuthResponseCodes {
 	WRONG_EMAIL_OR_PASSWORD = StatusCodes.BAD_REQUEST,
@@ -20,7 +20,7 @@ export enum UserResponseCodes {
 
 const securityWorker = (): AxiosRequestConfig => {
 	const result: AxiosRequestConfig = {};
-	const token = localStorage.getItem(ACCESS_TOKEN_NAME);
+	const token = localStorage.getItem(ACCESS_TOKEN);
 	// eslint-disable-next-line @typescript-eslint/naming-convention
 	result.headers = { Authorization: `Bearer ${token}` };
 	return result;
@@ -55,7 +55,7 @@ export const AxiosInstance = ({ children }) => {
 				async (error) => {
 					if (error.response?.status === StatusCodes.UNAUTHORIZED) {
 						if ('Authorization' in error.config.headers) {
-							const token = localStorage.getItem(REFRESH_TOKEN_NAME);
+							const token = localStorage.getItem(REFRESH_TOKEN);
 							if (!token) {
 								setIsAuth(false);
 								if (isInitialized) {
@@ -73,12 +73,9 @@ export const AxiosInstance = ({ children }) => {
 									const response = await authApi.auth.postRefresh({
 										refresh_token: token,
 									});
+									localStorage.setItem(ACCESS_TOKEN, response.data.access_token);
 									localStorage.setItem(
-										ACCESS_TOKEN_NAME,
-										response.data.access_token,
-									);
-									localStorage.setItem(
-										REFRESH_TOKEN_NAME,
+										REFRESH_TOKEN,
 										response.data.refresh_token,
 									);
 									originalConfig.headers.Authorization = `Bearer ${response.data.access_token}`;
@@ -88,7 +85,7 @@ export const AxiosInstance = ({ children }) => {
 									if (isInitialized) {
 										window.location.href = '/login';
 									}
-									localStorage.removeItem(REFRESH_TOKEN_NAME);
+									localStorage.removeItem(REFRESH_TOKEN);
 									return Promise.reject(error);
 								}
 							}

@@ -11,6 +11,7 @@ import { useAuthStore } from './zustand/AuthStore';
 import { useUserStore } from './zustand/UserStore';
 import ProfileContainer from './components/profile/ProfileContainer';
 import PageNotFound from './components/pagenotfound/PageNotFound';
+import ProfileSettingsContainer from './components/profile/settings/ProfileSettingsContainer';
 
 const AppContainer: React.FC = () => {
 	return (
@@ -101,6 +102,14 @@ const App: React.FC = () => {
 						element={
 							<div className={style.profilePage}>
 								<ProfileContainer />
+							</div>
+						}
+					/>
+					<Route
+						path={'/profile/settings'}
+						element={
+							<div className={style.profilePage}>
+								<ProfileSettingsContainer />
 							</div>
 						}
 					/>

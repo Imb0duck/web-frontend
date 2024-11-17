@@ -1,14 +1,10 @@
 import React from 'react';
-import Header from '../header/Header';
 import style from './Profile.module.scss';
-import UserData from './userdata/UserData';
-import OrderCard from './order/OrderCard';
+import UserData from './data/userdata/UserData';
+import OrderCard from './data/order/OrderCard';
+import HeaderContainer from '../header/HeaderContainer';
 
-type PropsType = {
-	onHomeClick: () => void;
-};
-
-const Profile: React.FC<PropsType> = ({ onHomeClick }) => {
+const Profile: React.FC = () => {
 	const pseudoUserEP = {
 		vkData: {
 			username: 'Кто-то',
@@ -70,7 +66,7 @@ const Profile: React.FC<PropsType> = ({ onHomeClick }) => {
 	return (
 		<div className={style.wrapper}>
 			<header>
-				<Header onHomeClick={onHomeClick} />
+				<HeaderContainer />
 			</header>
 
 			<div className={style.content}>
