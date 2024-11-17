@@ -1,5 +1,6 @@
 import UserCard from './UserCard';
-import { useUserStore } from '../../../../zustand/UserStore';
+import { useUserStore } from '../../../../../zustand/UserStore';
+import { useNavigate } from 'react-router-dom';
 
 const UserCardContainer = () => {
 	const { userData } = useUserStore();
@@ -19,11 +20,18 @@ const UserCardContainer = () => {
 		return `${email[0]}*...*${email.substring(loginLen)}`;
 	};
 
+	const navigator = useNavigate();
+
+	const onEditProfileClick = () => {
+		navigator('/profile/settings');
+	};
+
 	return (
 		<UserCard
 			email={decorateEmail(userData.email)}
-			firstName={userData.first_name}
-			lastName={userData.last_name}
+			firstName={userData.firstName}
+			lastName={userData.lastName}
+			onEditProfileClick={onEditProfileClick}
 		/>
 	);
 };

@@ -1,5 +1,5 @@
 import { create } from 'zustand/react';
-import { ACCESS_TOKEN_NAME, authApi, REFRESH_TOKEN_NAME } from '../api/API';
+import { ACCESS_TOKEN, authApi, REFRESH_TOKEN } from '../api/API';
 import axios from 'axios';
 
 interface LoginStore {
@@ -22,8 +22,8 @@ export const useLoginStore = create<LoginStore>()((set) => ({
 		set((state) => ({ ...state, isFetching: true }));
 		try {
 			const response = await authApi.auth.postLogin({ email: login, password });
-			localStorage.setItem(ACCESS_TOKEN_NAME, response.data.access_token);
-			localStorage.setItem(REFRESH_TOKEN_NAME, response.data.refresh_token);
+			localStorage.setItem(ACCESS_TOKEN, response.data.access_token);
+			localStorage.setItem(REFRESH_TOKEN, response.data.refresh_token);
 			set((state) => ({ ...state, isAuthError: false, errorMsg: null }));
 			return true;
 		} catch (e) {

@@ -12,10 +12,6 @@ const HomeContainer: React.FC = () => {
 		navigator('/profile');
 	};
 
-	const handleNavigateToHome = () => {
-		navigator('/home');
-	};
-
 	const handleNavigateToLogin = () => {
 		navigator('/login');
 	};
@@ -24,7 +20,6 @@ const HomeContainer: React.FC = () => {
 		<Home
 			isAuth={isAuth}
 			onProfileClick={handleNavigateToProfile}
-			onHomeClick={handleNavigateToHome}
 			onLoginClick={handleNavigateToLogin}
 		/>
 	);

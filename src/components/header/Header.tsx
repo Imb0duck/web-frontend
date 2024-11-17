@@ -5,13 +5,13 @@ import search from '../../assets/search.svg';
 type HeaderPropsType = {
 	onHomeClick: () => void;
 	// eslint-disable-next-line @typescript-eslint/naming-convention
-	Content?: JSX.Element;
+	content?: JSX.Element;
 };
 
 const Header: React.FC<HeaderPropsType> = ({
 	onHomeClick,
 	// eslint-disable-next-line @typescript-eslint/naming-convention
-	Content,
+	content,
 }) => {
 	return (
 		<div className={style.header}>
@@ -26,7 +26,7 @@ const Header: React.FC<HeaderPropsType> = ({
 				</button>
 			</div>
 
-			<div className={style.content}>{Content}</div>
+			<div className={style.content}>{content}</div>
 		</div>
 	);
 };

@@ -1,14 +1,15 @@
 import React from 'react';
 import style from './UserCard.module.scss';
-import pencil from '../../../../assets/pencil.svg';
+import pencil from '../../../../../assets/pencil.svg';
 
 type PropsType = {
 	email: string;
 	firstName: string | null;
 	lastName: string | null;
+	onEditProfileClick: () => void;
 };
 
-const UserCard: React.FC<PropsType> = ({ email, firstName, lastName }) => {
+const UserCard: React.FC<PropsType> = ({ email, firstName, lastName, onEditProfileClick }) => {
 	return (
 		<div className={style.wrapper}>
 			<div className={style.nameAndLetterWrapper}>
@@ -31,8 +32,7 @@ const UserCard: React.FC<PropsType> = ({ email, firstName, lastName }) => {
 				<div className={style.editBlock}>
 					<div>Настройки профиля</div>
 					<div>
-						{' '}
-						<img src={pencil} alt={pencil} />{' '}
+						<img src={pencil} alt={pencil} onClick={onEditProfileClick} />{' '}
 					</div>
 				</div>
 			</div>

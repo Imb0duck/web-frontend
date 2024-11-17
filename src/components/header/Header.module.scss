@@ -4,7 +4,7 @@ $header-height: 181px;
 
 .header {
 	scrollbar-gutter: stable;
-	min-width: 480px;
+	min-width: 400px;
 	display: flex;
 	flex-flow: row nowrap;
 	height: $header-height;
@@ -114,5 +114,22 @@ $header-height: 181px;
 		h1 {
 			font-size: calc(1em + 2.2vw);
 		}
+	}
+}
+
+@media (width < 520px) {
+	.searchWrapper {
+		input {
+			font-size: 12px;
+
+			&::placeholder {
+				font-size: 12px;
+			}
+		}
+	}
+
+	.profileButton {
+		max-width: 80px;
+		font-size: 12px;
 	}
 }

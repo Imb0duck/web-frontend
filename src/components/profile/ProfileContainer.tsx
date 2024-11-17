@@ -1,15 +1,19 @@
-import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect } from 'react';
 import Profile from './Profile';
+import { useAuthStore } from '../../zustand/AuthStore';
+import { useNavigate } from 'react-router-dom';
 
 const ProfileContainer: React.FC = () => {
+	const { isAuth } = useAuthStore();
 	const navigator = useNavigate();
 
-	const handleNavigateToHome = () => {
-		navigator('/home');
-	};
+	useEffect(() => {
+		if (!isAuth) {
+			navigator('/login');
+		} // TODO: ПЕРЕДЕЛАТЬ
+	});
 
-	return <Profile onHomeClick={handleNavigateToHome} />;
+	return <Profile />;
 };
 
 export default ProfileContainer;

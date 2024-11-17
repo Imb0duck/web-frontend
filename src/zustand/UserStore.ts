@@ -1,11 +1,12 @@
 import { create } from 'zustand/react';
 import { UserInfoModel } from '../api/UserApi';
+import camelcaseKeys from 'camelcase-keys';
 
 export type UserType = {
 	email: string | null;
 	birthdate: string | null;
-	first_name: string | null;
-	last_name: string | null;
+	firstName: string | null;
+	lastName: string | null;
 };
 
 interface UserStore {
@@ -14,8 +15,13 @@ interface UserStore {
 }
 
 export const useUserStore = create<UserStore>()((set) => ({
-	userData: { email: null, first_name: null, birthdate: null, last_name: null },
-	setUserData: (data: UserType) => {
-		set((state) => ({ ...state, userData: { ...data } }));
+	userData: {} as UserType,
+	setUserData: (data: UserInfoModel) => {
+		set((state) => ({
+			...state,
+			userData: {
+				...camelcaseKeys({ ...data }),
+			},
+		}));
 	},
 }));
