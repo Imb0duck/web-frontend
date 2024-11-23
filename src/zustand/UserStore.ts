@@ -1,27 +1,127 @@
 import { create } from 'zustand/react';
 import { UserInfoModel } from '../api/UserApi';
-import camelcaseKeys from 'camelcase-keys';
-
-export type UserType = {
-	email: string | null;
-	birthdate: string | null;
-	firstName: string | null;
-	lastName: string | null;
-};
+import { produce } from 'immer';
+import { DEFAULT_ERROR_MESSAGE, userApi, UserResponseCodes } from '../api/API';
+import axios from 'axios';
 
 interface UserStore {
-	userData: UserType;
+	userData: UserInfoModel | null;
 	setUserData: (data: UserInfoModel) => void;
+	telegramLogin: (telegramId: number) => Promise<string | null>;
+	vkLogin: (telegramId: number) => Promise<string | null>;
+	telegramLogout: () => Promise<void>;
+	vkLogout: () => Promise<void>;
+	changePassword: (oldPassword: string, newPassword: string) => Promise<string | null>;
+	changeUserData: (
+		firstName: string,
+		lastName: string,
+		birthdate: string,
+	) => Promise<string | null>;
 }
 
 export const useUserStore = create<UserStore>()((set) => ({
-	userData: {} as UserType,
+	userData: null,
 	setUserData: (data: UserInfoModel) => {
 		set((state) => ({
 			...state,
-			userData: {
-				...camelcaseKeys({ ...data }),
-			},
+			userData: data,
 		}));
+	},
+
+	telegramLogin: async (tgId: number) => {
+		try {
+			await userApi.users.patchUpdateUserTgId({ tgId });
+			set(
+				produce((state) => {
+					state.userData.tgId = tgId;
+				}),
+			);
+			return null;
+		} catch (error) {
+			if (axios.isAxiosError(error)) {
+				if (error.status === UserResponseCodes.TELEGRAM_ID_IS_USED) {
+					return 'Данный ID уже используется';
+				}
+			}
+			return DEFAULT_ERROR_MESSAGE;
+		}
+	},
+
+	vkLogin: async (vkId: number) => {
+		try {
+			await userApi.users.patchUpdateUserVkId({ vkId });
+			set(
+				produce((state) => {
+					state.userData.vkId = vkId;
+				}),
+			);
+			return null;
+		} catch (error) {
+			if (axios.isAxiosError(error)) {
+				if (error.status === UserResponseCodes.VK_ID_IS_USED) {
+					return 'Данный ID уже используется';
+				}
+			}
+			return DEFAULT_ERROR_MESSAGE;
+		}
+	},
+
+	telegramLogout: async () => {
+		try {
+			await userApi.users.deleteUserTgId();
+			set(
+				produce((state) => {
+					state.userData.tgId = null;
+				}),
+			);
+		} catch (ignored) {
+			/* empty */
+		}
+	},
+
+	vkLogout: async () => {
+		try {
+			await userApi.users.deleteUserVkId();
+			set(
+				produce((state) => {
+					state.userData.vkId = null;
+				}),
+			);
+		} catch (ignored) {
+			/* empty */
+		}
+	},
+
+	changePassword: async (oldPassword: string, newPassword: string) => {
+		try {
+			await userApi.users.patchEditUserPassword({ oldPassword, newPassword });
+			return null;
+		} catch (error) {
+			if (axios.isAxiosError(error)) {
+				if (error.status === UserResponseCodes.WRONG_PASSWORD) {
+					return 'Неправильный пароль';
+				}
+			}
+			return DEFAULT_ERROR_MESSAGE;
+		}
+	},
+
+	changeUserData: async (firstName: string, lastName: string, birthdate: string) => {
+		try {
+			await userApi.users.patchEditUser({
+				firstName,
+				lastName,
+				birthdate,
+			});
+
+			set(
+				produce((state) => {
+					state.userData = { ...state.userData, firstName, lastName, birthdate };
+				}),
+			);
+			return null;
+		} catch (ignored) {
+			return DEFAULT_ERROR_MESSAGE;
+		}
 	},
 }));

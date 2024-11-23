@@ -1,37 +1,20 @@
 import React from 'react';
-import { useAuthStore } from '../../zustand/AuthStore';
 import { useRegisterStore } from '../../zustand/RegisterStore';
 import Register from './Register';
-import style from './register.module.scss';
-import Logo from '../assets/header/Logo';
+import { ACCESS_TOKEN, REFRESH_TOKEN } from '../../api/API';
+import { Navigate, useNavigate } from 'react-router-dom';
 
 export const RegisterContainer: React.FC = () => {
-	const { isFetching, setIsFetching, register } = useRegisterStore(),
-		{ isAuth } = useAuthStore();
+	const { register } = useRegisterStore();
+	const navigator = useNavigate();
 
-	const registerUser = async (
-		firstName: string,
-		lastName: string,
-		login: string,
-		birthdate: string,
-		password: string,
-	) => {
-		await register(firstName, lastName, login, birthdate, password);
-		setIsFetching(false);
+	if (localStorage.getItem(ACCESS_TOKEN) != null && localStorage.getItem(REFRESH_TOKEN) != null) {
+		return <Navigate to={'/profile'} />;
+	}
+
+	const onSuccessRegister = () => {
+		navigator('/confirm');
 	};
 
-	return <Register isAuth={isAuth} isFetching={isFetching} registerUser={registerUser} />;
-};
-
-export const RegisterConfirm: React.FC = () => {
-	return (
-		<div className={style.confirmPage}>
-			<Logo />
-
-			<p>
-				Проверьте вашу почту для подтверждения аккаунта. Если в течение продолжительного
-				времени письмо не придёт, восстановите пароль.
-			</p>
-		</div>
-	);
+	return <Register registerUser={register} onSuccessRegister={onSuccessRegister} />;
 };

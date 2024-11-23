@@ -22,27 +22,43 @@ export interface NewPasswordRequestModel {
 	 * @minLength 8
 	 * @maxLength 64
 	 */
-	new_password: string;
+	newPassword: string;
 }
 
-/** ReturnExceptionModel */
-export interface ReturnExceptionModel {
+/** ReturnDetailModel */
+export interface ReturnDetailModel {
 	/** Detail */
 	detail: string;
+}
+
+/** ReturnFoundUserByIdModel */
+export interface ReturnFoundUserByIdModel {
+	/** Detail */
+	detail: string;
+	/** Is Seller */
+	isSeller: boolean;
 }
 
 /** ReturnFoundUserModel */
 export interface ReturnFoundUserModel {
 	/** Detail */
 	detail: string;
-	/** User Id */
-	user_id: string;
+	/** Is Seller */
+	isSeller: boolean;
+	/**
+	 * User Id
+	 * @format uuid4
+	 */
+	userId: string;
 }
 
-/** ReturnMessageModel */
-export interface ReturnMessageModel {
-	/** Detail */
-	detail: string;
+/** TgIdUpdateModel */
+export interface TgIdUpdateModel {
+	/**
+	 * Tg Id
+	 * @min 1
+	 */
+	tgId: number;
 }
 
 /** UserCreationModel */
@@ -55,8 +71,6 @@ export interface UserCreationModel {
 	/**
 	 * Email
 	 * @format email
-	 * @minLength 1
-	 * @maxLength 128
 	 */
 	email: string;
 	/**
@@ -64,13 +78,13 @@ export interface UserCreationModel {
 	 * @minLength 2
 	 * @maxLength 30
 	 */
-	first_name: string;
+	firstName: string;
 	/**
 	 * Last Name
 	 * @minLength 2
 	 * @maxLength 30
 	 */
-	last_name: string;
+	lastName: string;
 	/**
 	 * Password
 	 * @minLength 8
@@ -87,10 +101,14 @@ export interface UserInfoModel {
 	 */
 	birthdate: string;
 	/**
+	 * Created At
+	 * Date when the user was created
+	 * @format date-time
+	 */
+	createdAt: string;
+	/**
 	 * Email
 	 * @format email
-	 * @minLength 1
-	 * @maxLength 128
 	 */
 	email: string;
 	/**
@@ -98,20 +116,50 @@ export interface UserInfoModel {
 	 * @minLength 2
 	 * @maxLength 30
 	 */
-	first_name: string;
+	firstName: string;
+	/** Is Seller */
+	isSeller: boolean;
 	/**
 	 * Last Name
 	 * @minLength 2
 	 * @maxLength 30
 	 */
-	last_name: string;
+	lastName: string;
+	/** Tg Id */
+	tgId: number | null;
+	/**
+	 * Updated At
+	 * Date when the user was last updated
+	 */
+	updatedAt: string | null;
+	/** Vk Id */
+	vkId: number | null;
 }
 
-/** UserInfoResponseModel */
-export interface UserInfoResponseModel {
-	/** Message */
-	message: string;
-	user: UserInfoModel;
+/** UserPasswordUpdateModel */
+export interface UserPasswordUpdateModel {
+	/**
+	 * New Password
+	 * @minLength 8
+	 * @maxLength 64
+	 */
+	newPassword: string;
+	/**
+	 * Old Password
+	 * @minLength 8
+	 * @maxLength 64
+	 */
+	oldPassword: string;
+}
+
+/** UserUpdateModel */
+export interface UserUpdateModel {
+	/** Birthdate */
+	birthdate?: string | null;
+	/** First Name */
+	firstName?: string | null;
+	/** Last Name */
+	lastName?: string | null;
 }
 
 /** ValidationError */
@@ -122,6 +170,15 @@ export interface ValidationError {
 	msg: string;
 	/** Error Type */
 	type: string;
+}
+
+/** VkIdUpdateModel */
+export interface VkIdUpdateModel {
+	/**
+	 * Vk Id
+	 * @min 1
+	 */
+	vkId: number;
 }
 
 import type {
@@ -291,14 +348,14 @@ export class UserApi<SecurityDataType extends unknown> {
 
 	users = {
 		/**
-		 * @description Регистрирует нового пользователя с указанной информацией и в случае успеха отправляет письмо для подтверждения аккаунта
+		 * @description Registers a new user with the specified data and, if successful, sends an email to confirm the account
 		 *
 		 * @name PostCreateUser
-		 * @summary Создание нового пользователя
+		 * @summary Create User
 		 * @request POST:/users
 		 */
 		postCreateUser: (data: UserCreationModel, params: RequestParams = {}) =>
-			this.http.request<ReturnMessageModel, HTTPValidationError>({
+			this.http.request<ReturnDetailModel, HTTPValidationError>({
 				path: `/users`,
 				method: 'POST',
 				body: data,
@@ -308,79 +365,17 @@ export class UserApi<SecurityDataType extends unknown> {
 			}),
 
 		/**
-		 * @description Ищет зарегистрированного пользователя с подтверждённым аккаунтом по emailи пароль. Это внутренний эндпоинт, который не должен быть доступен через API Gateway (нужен для сервиса аутентификации)
-		 *
-		 * @name GetFindVerifiedUser
-		 * @summary Поиск пользователя по email и пароль
-		 * @request GET:/users/find
-		 */
-		getFindVerifiedUser: (
-			query: {
-				/** Email */
-				email: string;
-				/** Password */
-				password: string;
-			},
-			params: RequestParams = {},
-		) =>
-			this.http.request<ReturnFoundUserModel, ReturnExceptionModel | HTTPValidationError>({
-				path: `/users/find`,
-				method: 'GET',
-				query: query,
-				format: 'json',
-				...params,
-			}),
-
-		/**
-		 * @description Извлекает из токена доступа способ идентификации текущего пользователя и возвращает сведения о текущем пользователе
-		 *
-		 * @name GetMeInfo
-		 * @summary Получение сведений текущего пользователя
-		 * @request GET:/users/me
-		 * @secure
-		 */
-		getMeInfo: (params: RequestParams = {}) =>
-			this.http.request<UserInfoResponseModel, ReturnExceptionModel>({
-				path: `/users/me`,
-				method: 'GET',
-				secure: true,
-				format: 'json',
-				...params,
-			}),
-
-		/**
-		 * @description Отправляет электронное письмо на email текущего пользователя. Информация о текущем пользователе берётся из access_token, передающегося в запросе
-		 *
-		 * @name PostSendResetPasswordEmailWithCode
-		 * @summary Начало восстановление пароля
-		 * @request POST:/users/reset-password
-		 * @secure
-		 */
-		postSendResetPasswordEmailWithCode: (params: RequestParams = {}) =>
-			this.http.request<ReturnMessageModel, any>({
-				path: `/users/reset-password`,
-				method: 'POST',
-				secure: true,
-				format: 'json',
-				...params,
-			}),
-
-		/**
 		 * No description
 		 *
-		 * @name PostResetPasswordCompletionWithCode
-		 * @summary Завершение восстановления пароля
-		 * @request POST:/users/reset-password/{code}
+		 * @name PatchEditUser
+		 * @summary Edit User Data
+		 * @request PATCH:/users/edit
 		 * @secure
 		 */
-		postResetPasswordCompletionWithCode: (
-			code: string,
-			data: NewPasswordRequestModel,
-			params: RequestParams = {},
-		) =>
-			this.http.request<ReturnMessageModel, HTTPValidationError>({
-				path: `/users/reset-password/${code}`,
-				method: 'POST',
+		patchEditUser: (data: UserUpdateModel, params: RequestParams = {}) =>
+			this.http.request<ReturnDetailModel, ReturnDetailModel | HTTPValidationError>({
+				path: `/users/edit`,
+				method: 'PATCH',
 				body: data,
 				secure: true,
 				type: ContentType.Json,
@@ -389,14 +384,216 @@ export class UserApi<SecurityDataType extends unknown> {
 			}),
 
 		/**
-		 * @description Завершает регистрация аккаунта
+		 * No description
+		 *
+		 * @name PatchEditUserPassword
+		 * @summary Edit User Password
+		 * @request PATCH:/users/edit-pass
+		 * @secure
+		 */
+		patchEditUserPassword: (data: UserPasswordUpdateModel, params: RequestParams = {}) =>
+			this.http.request<ReturnDetailModel, ReturnDetailModel | HTTPValidationError>({
+				path: `/users/edit-pass`,
+				method: 'PATCH',
+				body: data,
+				secure: true,
+				type: ContentType.Json,
+				format: 'json',
+				...params,
+			}),
+
+		/**
+		 * @description Searches for a registered user with a verified account by email and password
+		 *
+		 * @tags internal
+		 * @name GetFindVerifiedUser
+		 * @summary Find Verified User
+		 * @request GET:/users/find
+		 */
+		getFindVerifiedUser: (
+			query: {
+				/**
+				 * Email
+				 * @format email
+				 */
+				email: string;
+				/** Password */
+				password: string;
+			},
+			params: RequestParams = {},
+		) =>
+			this.http.request<ReturnFoundUserModel, ReturnDetailModel | HTTPValidationError>({
+				path: `/users/find`,
+				method: 'GET',
+				query: query,
+				format: 'json',
+				...params,
+			}),
+
+		/**
+		 * @description Searches for a registered user with a verified account by id
+		 *
+		 * @tags internal
+		 * @name GetFindVerifiedUserById
+		 * @summary Find Verified User By Id
+		 * @request GET:/users/find/{userId}
+		 */
+		getFindVerifiedUserById: (userId: string, params: RequestParams = {}) =>
+			this.http.request<ReturnFoundUserByIdModel, ReturnDetailModel | HTTPValidationError>({
+				path: `/users/find/${userId}`,
+				method: 'GET',
+				format: 'json',
+				...params,
+			}),
+
+		/**
+		 * No description
+		 *
+		 * @name GetMeInfo
+		 * @summary Get Current User Info
+		 * @request GET:/users/me
+		 * @secure
+		 */
+		getMeInfo: (params: RequestParams = {}) =>
+			this.http.request<UserInfoModel, ReturnDetailModel>({
+				path: `/users/me`,
+				method: 'GET',
+				secure: true,
+				format: 'json',
+				...params,
+			}),
+
+		/**
+		 * @description Sends an email to current user to reset the password
+		 *
+		 * @name PostSendResetPasswordEmailWithCode
+		 * @summary Start Password Reset
+		 * @request POST:/users/reset-password
+		 */
+		postSendResetPasswordEmailWithCode: (
+			query: {
+				/**
+				 * Email
+				 * @format email
+				 */
+				email: string;
+			},
+			params: RequestParams = {},
+		) =>
+			this.http.request<ReturnDetailModel, HTTPValidationError>({
+				path: `/users/reset-password`,
+				method: 'POST',
+				query: query,
+				format: 'json',
+				...params,
+			}),
+
+		/**
+		 * No description
+		 *
+		 * @name PostResetPasswordCompletionWithCode
+		 * @summary Reset Password
+		 * @request POST:/users/reset-password/{code}
+		 */
+		postResetPasswordCompletionWithCode: (
+			code: string,
+			data: NewPasswordRequestModel,
+			params: RequestParams = {},
+		) =>
+			this.http.request<ReturnDetailModel, ReturnDetailModel | HTTPValidationError>({
+				path: `/users/reset-password/${code}`,
+				method: 'POST',
+				body: data,
+				type: ContentType.Json,
+				format: 'json',
+				...params,
+			}),
+
+		/**
+		 * No description
+		 *
+		 * @tags social links
+		 * @name DeleteUserTgId
+		 * @summary Delete Telegram Id
+		 * @request DELETE:/users/social-links/tg
+		 * @secure
+		 */
+		deleteUserTgId: (params: RequestParams = {}) =>
+			this.http.request<ReturnDetailModel, ReturnDetailModel>({
+				path: `/users/social-links/tg`,
+				method: 'DELETE',
+				secure: true,
+				format: 'json',
+				...params,
+			}),
+
+		/**
+		 * No description
+		 *
+		 * @tags social links
+		 * @name PatchUpdateUserTgId
+		 * @summary Update Telegram Id
+		 * @request PATCH:/users/social-links/tg
+		 * @secure
+		 */
+		patchUpdateUserTgId: (data: TgIdUpdateModel, params: RequestParams = {}) =>
+			this.http.request<ReturnDetailModel, ReturnDetailModel | HTTPValidationError>({
+				path: `/users/social-links/tg`,
+				method: 'PATCH',
+				body: data,
+				secure: true,
+				type: ContentType.Json,
+				format: 'json',
+				...params,
+			}),
+
+		/**
+		 * No description
+		 *
+		 * @tags social links
+		 * @name DeleteUserVkId
+		 * @summary Delete Vk Id
+		 * @request DELETE:/users/social-links/vk
+		 * @secure
+		 */
+		deleteUserVkId: (params: RequestParams = {}) =>
+			this.http.request<ReturnDetailModel, ReturnDetailModel>({
+				path: `/users/social-links/vk`,
+				method: 'DELETE',
+				secure: true,
+				format: 'json',
+				...params,
+			}),
+
+		/**
+		 * No description
+		 *
+		 * @tags social links
+		 * @name PatchUpdateUserVkId
+		 * @summary Update Vk Id
+		 * @request PATCH:/users/social-links/vk
+		 * @secure
+		 */
+		patchUpdateUserVkId: (data: VkIdUpdateModel, params: RequestParams = {}) =>
+			this.http.request<ReturnDetailModel, ReturnDetailModel | HTTPValidationError>({
+				path: `/users/social-links/vk`,
+				method: 'PATCH',
+				body: data,
+				secure: true,
+				type: ContentType.Json,
+				format: 'json',
+				...params,
+			}),
+
+		/**
+		 * @description Finishes user registration. Verify email = verify user
 		 *
 		 * @name PostVerifyEmailWithCode
-		 * @summary Подтверждение аккаунта (т.е. электронной почты).
+		 * @summary Verify Email
 		 * @request POST:/users/verify-email/{code}
 		 */
 		postVerifyEmailWithCode: (code: string, params: RequestParams = {}) =>
-			this.http.request<ReturnMessageModel, HTTPValidationError>({
+			this.http.request<ReturnDetailModel, ReturnDetailModel | HTTPValidationError>({
 				path: `/users/verify-email/${code}`,
 				method: 'POST',
 				format: 'json',

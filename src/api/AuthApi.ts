@@ -40,7 +40,7 @@ export interface LoginFormModel {
 /** RefreshTokenBodyModel */
 export interface RefreshTokenBodyModel {
 	/** Refresh Token */
-	refresh_token: string;
+	refreshToken: string;
 }
 
 /** TokensResponseModel */
@@ -48,9 +48,9 @@ export interface TokensResponseModel {
 	/** Detail */
 	detail: string;
 	/** Access Token */
-	access_token: string;
+	accessToken: string;
 	/** Refresh Token */
-	refresh_token: string;
+	refreshToken: string;
 }
 
 /** ValidationError */

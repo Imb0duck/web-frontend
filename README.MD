@@ -132,6 +132,18 @@ For example:
 pnpm swagger-typescript-api --axios --single-http-client -p .\auth_service_api.yaml -o .\src\api\ -n AuthApi.ts --api-class-name AuthApi
 ```
 
+After that you must transform generated file for make all variable names in camelCase:
+
+```sh
+node ./script/toCamelCaseFile.js <path_to_file>
+```
+
+For example
+
+```sh
+node ./script/toCamelCaseFile.js ./src/api/UserAPI.ts
+```
+
 After that, add you new service api to `src/api/API.ts` like that:
 
 ```ts
