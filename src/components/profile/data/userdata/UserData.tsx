@@ -1,8 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import style from './UserData.module.scss';
 import SocialNetworkCard from './cards/SocialNetworkCard';
 import UnauthorizedSocialNetworkCard from './cards/UnauthorizedSocialNetworkCard';
 import UserCard, { UserCardDataType } from './cards/UserCard';
+import Modal from '../../../assets/modal/Modal';
+import RequestSellerRights from './sellercards/RequestSellerRights';
+import RequestedSellerRightsCard from './sellercards/RequestedSellerRightsCard';
+import SellerCard from './sellercards/SellerCard';
 
 export type SocNetworkType = {
 	id?: number | null;
@@ -14,6 +18,8 @@ type PropsType = {
 	vkData: SocNetworkType;
 	telegramData: SocNetworkType;
 	isSeller: boolean;
+	requestedSeller: boolean;
+	requestSellerRights: (text: string) => Promise<void>;
 	onEditProfileClick: () => void;
 	userData: UserCardDataType;
 };
@@ -22,18 +28,49 @@ const UserData: React.FC<PropsType> = ({
 	vkData,
 	telegramData,
 	isSeller,
+	requestSellerRights,
+	requestedSeller,
 	onEditProfileClick,
 	userData,
 }) => {
+	const [requestSellerRightModalActive, setRequestSellerRightModalActive] = useState(false);
+
+	const onRequestSellerRightClick = () => {
+		setRequestSellerRightModalActive(true);
+	};
+
+	const disableModal = () => {
+		setRequestSellerRightModalActive(false);
+	};
+
 	return (
 		<div className={style.wrapper}>
 			<div className={style.userCardWrapper}>
 				<div className={style.card}>
 					<UserCard data={userData} onEditProfileClick={onEditProfileClick} />
 				</div>
-				{!isSeller && (
+
+				<Modal
+					active={requestSellerRightModalActive}
+					setActive={setRequestSellerRightModalActive}
+				>
+					<RequestSellerRights
+						disableModal={disableModal}
+						request={requestSellerRights}
+					/>
+				</Modal>
+
+				{}
+
+				{isSeller ? (
+					<SellerCard />
+				) : requestedSeller ? (
+					<RequestedSellerRightsCard />
+				) : (
 					<div className={style.sellerButton}>
-						<button>Запросить статус продавца</button>
+						<button onClick={onRequestSellerRightClick}>
+							Запросить статус продавца
+						</button>
 					</div>
 				)}
 			</div>
