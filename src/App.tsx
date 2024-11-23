@@ -1,17 +1,18 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import LoginContainer from './components/login/LoginContainer';
 import HomeContainer from './components/home/HomeContainer';
 import style from './App.module.scss';
-import { RegisterConfirm, RegisterContainer } from './components/register/RegisterContainer';
+import { RegisterContainer } from './components/register/RegisterContainer';
 import EmailVerificationContainer from './components/emailverification/EmailVerificationContainer';
-import { AxiosInstance, userApi } from './api/API';
-import { useAppStore } from './zustand/AppStore';
-import { useAuthStore } from './zustand/AuthStore';
-import { useUserStore } from './zustand/UserStore';
+import { AxiosInstance } from './api/API';
 import ProfileContainer from './components/profile/ProfileContainer';
 import PageNotFound from './components/pagenotfound/PageNotFound';
 import ProfileSettingsContainer from './components/profile/settings/ProfileSettingsContainer';
+import 'react-toastify/dist/ReactToastify.css';
+import { ToastContainer } from 'react-toastify';
+import HeaderContainer from './components/header/HeaderContainer';
+import RegisterConfirmation from './components/register/RegistorConfirmation';
 
 const AppContainer: React.FC = () => {
 	return (
@@ -22,30 +23,6 @@ const AppContainer: React.FC = () => {
 };
 
 const App: React.FC = () => {
-	const { isInitialized, setIsInitialized } = useAppStore();
-	const { setIsAuth } = useAuthStore();
-	const { setUserData } = useUserStore();
-
-	useEffect(() => {
-		const fetchData = async () => {
-			try {
-				const response = await userApi.users.getMeInfo();
-				setUserData(response.data.user);
-				setIsAuth(true);
-			} catch (e) {
-				// we end up here when request auth/me faulted with code 401 (or 422) in that case we must set flag and do nothing because initialization ended
-			} finally {
-				setIsInitialized(true);
-			}
-		};
-
-		fetchData().then(() => ({}));
-	}, [setIsInitialized, setIsAuth, setUserData]);
-
-	if (!isInitialized) {
-		return <></>;
-	}
-
 	return (
 		<div>
 			<BrowserRouter
@@ -85,22 +62,16 @@ const App: React.FC = () => {
 						path={'/confirm'}
 						element={
 							<div className={style.registrationFinalPage}>
-								<RegisterConfirm />
+								<RegisterConfirmation />
 							</div>
 						}
 					/>
-					<Route
-						path={'/home'}
-						element={
-							<div className={style.homePage}>
-								<HomeContainer />
-							</div>
-						}
-					/>
+					<Route path={'/home'} element={<HomeContainer />} />
 					<Route
 						path={'/profile'}
 						element={
-							<div className={style.profilePage}>
+							<div className={style.pageWithDefaultHeader}>
+								<HeaderContainer />
 								<ProfileContainer />
 							</div>
 						}
@@ -108,7 +79,8 @@ const App: React.FC = () => {
 					<Route
 						path={'/profile/settings'}
 						element={
-							<div className={style.profilePage}>
+							<div className={style.pageWithDefaultHeader}>
+								<HeaderContainer />
 								<ProfileSettingsContainer />
 							</div>
 						}
@@ -117,6 +89,19 @@ const App: React.FC = () => {
 					<Route path={'*'} element={<Navigate to={'/404'} />} />
 				</Routes>
 			</BrowserRouter>
+
+			<ToastContainer
+				position="bottom-center"
+				autoClose={5000}
+				hideProgressBar={false}
+				newestOnTop={false}
+				closeOnClick
+				rtl={false}
+				pauseOnFocusLoss
+				draggable
+				pauseOnHover
+				theme="light"
+			/>
 		</div>
 	);
 };

@@ -1,5 +1,4 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import HeaderContainer from '../../header/HeaderContainer';
 import style from './ProfileSettings.module.scss';
 import { toFormikValidationSchema } from 'zod-formik-adapter';
 import { ErrorMessage, Field, Form, Formik } from 'formik';
@@ -7,27 +6,41 @@ import changeDataFormSchema from '../../formvalidation/ChangeDataFormSchema';
 import Modal from '../../assets/modal/Modal';
 import PasswordChangeContainer from './PasswordChangeContainer';
 import LogoutContainer from '../logout/LogoutContainer';
+import { toast } from 'react-toastify';
+import { z } from 'zod';
+
+type FormValues = z.infer<typeof changeDataFormSchema>;
 
 type PropsType = {
-	registerDate: string | null;
-	email: string | null;
-} & FormValues;
+	createdAt: string;
+	email: string;
+} & FormPropsType;
 
-type FormValues = {
-	firstName: string | null;
-	lastName: string | null;
-	birthdate: string | null;
+type FormPropsType = {
+	firstName: string;
+	lastName: string;
+	birthdate: string;
+	changeData: (firstName: string, lastName: string, birthdate: string) => Promise<string | null>;
 };
 
 const ProfileSettings: React.FC<PropsType> = ({
-	registerDate,
+	createdAt,
 	email,
 	firstName,
 	lastName,
 	birthdate,
+	changeData,
 }) => {
 	const [logoutModalActive, setLogoutModalActive] = useState(false);
 	const [passwordChangeModalActive, setPasswordChangeModalActive] = useState(false);
+
+	const stripTime = (date: string) => {
+		const delimiterPos = date.indexOf('T');
+		if (delimiterPos < 0) {
+			return date;
+		}
+		return date.substring(0, delimiterPos);
+	};
 
 	const onLogoutModalClick = (): void => {
 		setLogoutModalActive(true);
@@ -43,23 +56,23 @@ const ProfileSettings: React.FC<PropsType> = ({
 
 	return (
 		<div className={style.wrapper}>
-			<header>
-				<HeaderContainer />
-			</header>
-
 			<div className={style.header}>Настройки профиля</div>
-
 			<div className={style.content}>
 				<div className={style.formWrapper}>
 					<div
 						className={style.registrationDate}
-					>{`Дата регистрации: ${registerDate}`}</div>
+					>{`Дата регистрации: ${stripTime(createdAt)}`}</div>
 					<div className={style.email}>
 						<span className={style.emailSpan}>E-mail: </span>
 						<span>{email}</span>
 					</div>
 					<div className={style.form}>
-						<DataForm firstName={firstName} lastName={lastName} birthdate={birthdate} />
+						<DataForm
+							firstName={firstName}
+							lastName={lastName}
+							birthdate={birthdate}
+							changeData={changeData}
+						/>
 					</div>
 
 					<div className={style.formFooter}>
@@ -92,7 +105,9 @@ const ProfileSettings: React.FC<PropsType> = ({
 	);
 };
 
-const DataForm: React.FC<FormValues> = ({ firstName, lastName, birthdate }) => {
+const DataForm: React.FC<FormPropsType> = ({ firstName, lastName, birthdate, changeData }) => {
+	const [isFetching, setIsFetching] = useState(false);
+
 	const initialValues = useMemo(
 		() => ({
 			firstName: firstName,
@@ -127,8 +142,15 @@ const DataForm: React.FC<FormValues> = ({ firstName, lastName, birthdate }) => {
 	return (
 		<Formik
 			initialValues={initialValues}
-			onSubmit={(values) => {
-				console.log(values);
+			onSubmit={async (values) => {
+				setIsFetching(true);
+				const msg = await changeData(values.firstName, values.lastName, values.birthdate);
+				if (!msg) {
+					toast.success('Данные успешно изменены');
+				} else {
+					toast.error(msg);
+				}
+				setIsFetching(false);
 			}}
 			validationSchema={toFormikValidationSchema(changeDataFormSchema)}
 		>
@@ -141,7 +163,9 @@ const DataForm: React.FC<FormValues> = ({ firstName, lastName, birthdate }) => {
 					</div>
 
 					<div className={style.submitButton}>
-						<button type="submit">Сохранить</button>
+						<button type="submit" disabled={isFetching}>
+							Сохранить
+						</button>
 					</div>
 				</Form>
 			)}

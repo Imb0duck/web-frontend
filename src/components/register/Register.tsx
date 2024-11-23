@@ -1,6 +1,5 @@
-import React, { MutableRefObject, useCallback, useMemo, useRef } from 'react';
+import React, { MutableRefObject, useCallback, useMemo, useRef, useState } from 'react';
 import { ErrorMessage, Field, Form, Formik, FormikProps } from 'formik';
-import { Navigate, useNavigate } from 'react-router-dom';
 import style from './register.module.scss';
 import { toFormikValidationSchema } from 'zod-formik-adapter';
 import registerSchema from '../formvalidation/RegisterFormSchema';
@@ -11,47 +10,29 @@ import { z } from 'zod';
 type FormValues = z.infer<typeof registerFormSchema>;
 
 export type RegisterFormPropsType = {
-	isFetching: boolean;
+	onSuccessRegister: () => void;
 	registerUser: (
 		firstName: string,
 		lastName: string,
-		login: string,
+		email: string,
 		birthdate: string,
 		password: string,
 	) => Promise<void>;
 };
 
-type RegisterPropsType = {
-	isAuth: boolean;
-} & RegisterFormPropsType;
+type RegisterPropsType = RegisterFormPropsType;
 
-const Register: React.FC<RegisterPropsType> = ({ registerUser, isAuth, isFetching }) => {
-	if (isAuth) {
-		return <Navigate to={'/profile'} />;
-	}
-
+const Register: React.FC<RegisterPropsType> = ({ registerUser, onSuccessRegister }) => {
 	return (
 		<div className={style.wrapper}>
 			<Logo />
 			<h2>Регистрация</h2>
-			<RegisterForm isFetching={isFetching} registerUser={registerUser} />
+			<RegisterForm registerUser={registerUser} onSuccessRegister={onSuccessRegister} />
 		</div>
 	);
 },
-	RegisterForm: React.FC<RegisterFormPropsType> = ({ isFetching, registerUser }) => {
-		const navigator = useNavigate();
-
-		const onRegisterClick = async (values: FormValues) => {
-			await registerUser(
-				values.firstName,
-				values.lastName,
-				values.email,
-				values.birthdate,
-				values.password,
-			);
-			navigator('/confirm');
-		};
-
+	RegisterForm: React.FC<RegisterFormPropsType> = ({ registerUser, onSuccessRegister }) => {
+		const [isFetching, setIsFetching] = useState(false);
 		const formikRef: MutableRefObject<FormikProps<FormValues> | null> =
 			useRef<FormikProps<FormValues> | null>(null);
 
@@ -97,7 +78,16 @@ const Register: React.FC<RegisterPropsType> = ({ registerUser, isAuth, isFetchin
 					actions.resetForm({
 						values: defaultValues,
 					});
-					await onRegisterClick(values);
+					setIsFetching(true);
+					await registerUser(
+						values.firstName,
+						values.lastName,
+						values.email,
+						values.birthdate,
+						values.password,
+					);
+					setIsFetching(false);
+					onSuccessRegister();
 				}}
 				validationSchema={toFormikValidationSchema(registerSchema)}
 			>

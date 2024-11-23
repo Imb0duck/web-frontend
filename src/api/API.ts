@@ -1,10 +1,10 @@
-import axios, { AxiosRequestConfig } from 'axios';
-import { useAuthStore } from '../zustand/AuthStore';
+import { AxiosRequestConfig } from 'axios';
 import { StatusCodes } from 'http-status-codes';
-import { AuthApi, HttpClient } from './AuthAPI';
+import { AuthApi, HttpClient } from './AuthApi';
 import { UserApi } from './UserApi';
 import { useEffect, useState } from 'react';
-import { useAppStore } from '../zustand/AppStore';
+import camelcaseKeys from 'camelcase-keys';
+import snakecaseKeys from 'snakecase-keys';
 
 export const REFRESH_TOKEN = 'refresh_token';
 export const ACCESS_TOKEN = 'access_token';
@@ -16,7 +16,12 @@ export enum AuthResponseCodes {
 export enum UserResponseCodes {
 	UNAUTHORIZED = StatusCodes.UNAUTHORIZED,
 	EMAIL_VERIFY_FAILED = StatusCodes.GONE,
+	WRONG_PASSWORD = StatusCodes.BAD_REQUEST,
+	VK_ID_IS_USED = StatusCodes.BAD_REQUEST,
+	TELEGRAM_ID_IS_USED = StatusCodes.BAD_REQUEST,
 }
+
+export const DEFAULT_ERROR_MESSAGE = 'Произошла ошибка. Попробуйте позже';
 
 const securityWorker = (): AxiosRequestConfig => {
 	const result: AxiosRequestConfig = {};
@@ -42,14 +47,13 @@ const httpClient = new HttpClient({
 export const AxiosInstance = ({ children }) => {
 	//this flag sets in true when interceptors were added. useEffect is async function, and we must be sure that interceptors have been set!
 	const [interceptorInitialized, setInterceptorInitialized] = useState(false);
-	const { setIsAuth } = useAuthStore();
-	const { isInitialized } = useAppStore();
 
 	useEffect(() => {
 		setInterceptorInitialized(true);
 		return () => {
 			httpClient.instance.interceptors.response.use(
 				(response) => {
+					response.data = camelcaseKeys(response.data);
 					return response;
 				},
 				async (error) => {
@@ -57,10 +61,7 @@ export const AxiosInstance = ({ children }) => {
 						if ('Authorization' in error.config.headers) {
 							const token = localStorage.getItem(REFRESH_TOKEN);
 							if (!token) {
-								setIsAuth(false);
-								if (isInitialized) {
-									window.location.href = '/login';
-								}
+								window.location.href = '/login';
 								return Promise.reject(error);
 							}
 
@@ -71,21 +72,17 @@ export const AxiosInstance = ({ children }) => {
 
 								try {
 									const response = await authApi.auth.postRefresh({
-										refresh_token: token,
+										refreshToken: token,
 									});
-									localStorage.setItem(ACCESS_TOKEN, response.data.access_token);
-									localStorage.setItem(
-										REFRESH_TOKEN,
-										response.data.refresh_token,
-									);
-									originalConfig.headers.Authorization = `Bearer ${response.data.access_token}`;
-									return axios(originalConfig);
+									localStorage.setItem(ACCESS_TOKEN, response.data.accessToken);
+									localStorage.setItem(REFRESH_TOKEN, response.data.refreshToken);
+									originalConfig.headers.Authorization = `Bearer ${response.data.accessToken}`;
+
+									return httpClient.instance(originalConfig);
 								} catch (refreshError) {
-									setIsAuth(false);
-									if (isInitialized) {
-										window.location.href = '/login';
-									}
+									window.location.href = '/login';
 									localStorage.removeItem(REFRESH_TOKEN);
+									localStorage.removeItem(ACCESS_TOKEN);
 									return Promise.reject(error);
 								}
 							}
@@ -98,8 +95,20 @@ export const AxiosInstance = ({ children }) => {
 					}
 				},
 			);
+
+			httpClient.instance.interceptors.request.use(
+				function (config) {
+					if (config.data != undefined) {
+						config.data = snakecaseKeys(config.data);
+					}
+					return config;
+				},
+				function (error) {
+					return Promise.reject(error);
+				},
+			);
 		};
-	}, [isInitialized, interceptorInitialized, setIsAuth]);
+	}, [interceptorInitialized]);
 	return interceptorInitialized && children;
 };
 

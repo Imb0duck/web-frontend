@@ -8,7 +8,9 @@ $header-height: 181px;
 	display: flex;
 	flex-flow: row nowrap;
 	height: $header-height;
-	transform: translateY(calc($header-height * -0.1));
+	max-height: $header-height;
+	transform: translateY(0);
+	width: 100%;
 
 	&::before {
 		// Тут начинается колхоз ради размытого хэдера с четкими дочерними компонентами. Мне жаль, но меня заставили. ::cigarette::

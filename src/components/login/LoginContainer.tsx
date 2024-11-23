@@ -1,41 +1,25 @@
 import React from 'react';
 import { useLoginStore } from '../../zustand/LoginStore';
-import { useAuthStore } from '../../zustand/AuthStore';
 import Login from './Login';
-import { useUserStore } from '../../zustand/UserStore';
+import { ACCESS_TOKEN, REFRESH_TOKEN } from '../../api/API';
+import { Navigate, useNavigate } from 'react-router-dom';
 
-const LoginContainer: React.FC = () => {
-	const { login, isFetching, isAuthError, errorMsg, setIsFetching, setErrorMsg } =
-			useLoginStore(),
-		{ getUserData, setIsAuth, isAuth } = useAuthStore();
+const LoginContainer = () => {
+	const { login } = useLoginStore();
+	const navigator = useNavigate();
+	if (localStorage.getItem(ACCESS_TOKEN) != null && localStorage.getItem(REFRESH_TOKEN) != null) {
+		return <Navigate to={'/profile'} />;
+	}
 
-	const { setUserData } = useUserStore();
-
-	const loginUser = async (email: string, password: string) => {
-		const isSuccess = await login(email, password);
-		if (isSuccess) {
-			const result = await getUserData();
-			if (result) {
-				setUserData(result);
-				setIsAuth(true);
-			} else {
-				setErrorMsg('Произошла ошибка. Попробуйте еще раз');
-			}
-		} else {
-			setErrorMsg('Неправильная почта или пароль');
-		}
-
-		setIsFetching(false);
+	const onSuccessLogin = () => {
+		navigator('/profile');
 	};
 
 	return (
 		<Login
-			loginUser={loginUser}
-			isFetching={isFetching}
-			isAuthError={isAuthError}
-			errorMsg={errorMsg}
-			isAuth={isAuth}
+			loginUser={login}
 			registerRedirectLink={'/register'}
+			onSuccessLogin={onSuccessLogin}
 		/>
 	);
 };

@@ -20,14 +20,6 @@
 	text-align: center;
 }
 
-.homePage {
-	// empty
-}
-
-.profilePage {
-	/* background: common.$radial-gradient-background; */
-}
-
 .registrationFinalPage {
 	display: flex;
 	justify-content: center;
@@ -35,4 +27,13 @@
 	background: common.$linear-gradient-background no-repeat center;
 	background-size: cover;
 	text-align: center;
+}
+
+.pageWithDefaultHeader {
+	background: common.$radial-gradient-background;
+	display: flex;
+	flex-flow: column nowrap;
+	min-height: 100vh;
+	min-width: 400px;
+	width: 100%;
 }

@@ -7,6 +7,7 @@
 	font-family: common.$default-font-family;
 	color: common.$dark-blue;
 	font-size: 24px;
+	height: 150px;
 
 	.name {
 		font-size: 1.5em;
@@ -14,28 +15,12 @@
 		justify-content: center;
 	}
 
-	.numberInCircleWrapper {
-		display: flex;
-		justify-content: center;
-
-		.numberInCircle {
-			@include common.number-in-circle(
-				#fbf3fe,
-				2em,
-				common.$dark-blue,
-				2em,
-				common.$default-font-family
-			);
-		}
-	}
-
 	.userNameWrapper {
 		display: flex;
 		justify-content: center;
-		padding-top: 10px;
 
 		.userName {
-			font-size: 1rem;
+			font-size: 2.5rem;
 
 			@include common.no-overflow;
 		}
@@ -53,6 +38,11 @@
 			background-color: #f6e4fe;
 			font-family: common.$default-font-family;
 			border-width: 0;
+			height: 32px;
+
+			&:hover {
+				cursor: pointer;
+			}
 		}
 	}
 }

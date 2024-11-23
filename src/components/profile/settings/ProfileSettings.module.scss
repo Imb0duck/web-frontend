@@ -1,7 +1,14 @@
 @use '../../../styles/common.scss';
 
+.preloader {
+	width: 100%;
+	height: 100%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
+
 .wrapper {
-	background: common.$radial-gradient-background;
 	display: flex;
 	flex-flow: column nowrap;
 	min-height: 100vh;
@@ -117,8 +124,8 @@
 						font-family: common.$default-font-family;
 						font-size: 0.75em;
 
-						&:hover {
-							background-color: common.$white-gray;
+						&:disabled {
+							background: common.$gray;
 						}
 					}
 				}

@@ -1,10 +1,11 @@
 import React from 'react';
 import Home from './Home';
 import { useNavigate } from 'react-router-dom';
-import { useAuthStore } from '../../zustand/AuthStore';
+import { ACCESS_TOKEN, REFRESH_TOKEN } from '../../api/API';
 
 const HomeContainer: React.FC = () => {
-	const { isAuth } = useAuthStore(); // TODO: Убрать заглушку.
+	const isAuth =
+		localStorage.getItem(ACCESS_TOKEN) != null && localStorage.getItem(REFRESH_TOKEN) != null;
 
 	const navigator = useNavigate();
 

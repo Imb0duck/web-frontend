@@ -1,30 +1,24 @@
 import React from 'react';
 import style from './Profile.module.scss';
-import UserData from './data/userdata/UserData';
+import UserData, { SocNetworkType } from './data/userdata/UserData';
 import OrderCard from './data/order/OrderCard';
-import HeaderContainer from '../header/HeaderContainer';
+import { UserCardDataType } from './data/userdata/cards/UserCard';
 
-const Profile: React.FC = () => {
-	const pseudoUserEP = {
-		vkData: {
-			username: 'Кто-то',
-			onLogout: () => ({}),
-			onConfirm: (id: string) => {
-				alert(id);
-			},
-		},
+type PropsType = {
+	userData: UserCardDataType;
+	isSeller: boolean;
+	onEditProfileClick: () => void;
+	tgData: SocNetworkType;
+	vkData: SocNetworkType;
+};
 
-		telegramData: {
-			username: null,
-			onLogout: () => ({}),
-			onConfirm: (id: string) => {
-				alert(id);
-			},
-		},
-
-		haveSellerRights: false,
-	};
-
+const Profile: React.FC<PropsType> = ({
+	userData,
+	isSeller,
+	onEditProfileClick,
+	tgData,
+	vkData,
+}) => {
 	const pseudoOrderEP = [
 		{
 			orderNumber: '672997-78f888-3054bf-b28b7d',
@@ -58,6 +52,7 @@ const Profile: React.FC = () => {
 				'https://ih1.redbubble.net/image.2523556309.0401/mug,standard,x1000,right-pad,750x1000,f8f8f8.jpg',
 				'https://ih1.redbubble.net/image.2523556309.0401/mug,standard,x1000,right-pad,750x1000,f8f8f8.jpg',
 				'https://ih1.redbubble.net/image.2523556309.0401/mug,standard,x1000,right-pad,750x1000,f8f8f8.jpg',
+				'https://ih1.redbubble.net/image.2523556309.0401/mug,standard,x1000,right-pad,750x1000,f8f8f8.jpg',
 			],
 			price: '2000',
 		},
@@ -65,12 +60,14 @@ const Profile: React.FC = () => {
 
 	return (
 		<div className={style.wrapper}>
-			<header>
-				<HeaderContainer />
-			</header>
-
 			<div className={style.content}>
-				<UserData {...pseudoUserEP} />
+				<UserData
+					vkData={vkData}
+					telegramData={tgData}
+					isSeller={isSeller}
+					onEditProfileClick={onEditProfileClick}
+					userData={userData}
+				/>
 				<div className={style.ordersHeader}>Заказы</div>
 
 				{pseudoOrderEP.length > 0 && (

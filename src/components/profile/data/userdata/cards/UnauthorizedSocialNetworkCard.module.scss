@@ -7,7 +7,7 @@
 	font-family: common.$default-font-family;
 	color: common.$dark-blue;
 	font-size: 24px;
-	height: 100%;
+	height: 150px;
 
 	.name {
 		font-size: 1.5em;
@@ -57,6 +57,10 @@
 			border-width: 0;
 			border-radius: 10px;
 			background-color: #efcefa;
+
+			&:hover {
+				cursor: pointer;
+			}
 		}
 	}
 }

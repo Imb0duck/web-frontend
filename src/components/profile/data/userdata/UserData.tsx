@@ -1,29 +1,37 @@
 import React from 'react';
-import UserCardContainer from './cards/UserCardContainer';
 import style from './UserData.module.scss';
 import SocialNetworkCard from './cards/SocialNetworkCard';
 import UnauthorizedSocialNetworkCard from './cards/UnauthorizedSocialNetworkCard';
+import UserCard, { UserCardDataType } from './cards/UserCard';
 
 export type SocNetworkType = {
-	username: string | null;
-	onLogout: () => void;
-	onConfirm: (id: string) => void;
+	id?: number | null;
+	login: (id: number) => Promise<string | null>;
+	logout: () => Promise<void>;
 };
 
 type PropsType = {
 	vkData: SocNetworkType;
 	telegramData: SocNetworkType;
-	haveSellerRights: boolean;
+	isSeller: boolean;
+	onEditProfileClick: () => void;
+	userData: UserCardDataType;
 };
 
-const UserData: React.FC<PropsType> = ({ vkData, telegramData, haveSellerRights }) => {
+const UserData: React.FC<PropsType> = ({
+	vkData,
+	telegramData,
+	isSeller,
+	onEditProfileClick,
+	userData,
+}) => {
 	return (
 		<div className={style.wrapper}>
 			<div className={style.userCardWrapper}>
 				<div className={style.card}>
-					<UserCardContainer />
+					<UserCard data={userData} onEditProfileClick={onEditProfileClick} />
 				</div>
-				{!haveSellerRights && (
+				{!isSeller && (
 					<div className={style.sellerButton}>
 						<button>Запросить статус продавца</button>
 					</div>
@@ -33,31 +41,31 @@ const UserData: React.FC<PropsType> = ({ vkData, telegramData, haveSellerRights 
 			<div className={style.socNetworks}>
 				<div className={style.cardPaddingWrapper}>
 					<div className={style.socNetCard}>
-						{telegramData.username ? (
+						{telegramData.id ? (
 							<SocialNetworkCard
 								socNetworkName={'Telegram'}
-								userName={telegramData.username}
-								onLogoutClick={telegramData.onLogout}
+								id={telegramData.id}
+								logout={telegramData.logout}
 							/>
 						) : (
 							<UnauthorizedSocialNetworkCard
 								socNetworkName={'Telegram'}
-								sendRequest={telegramData.onConfirm}
+								login={telegramData.login}
 							/>
 						)}
 					</div>
 				</div>
 				<div className={style.socNetCard}>
-					{vkData.username ? (
+					{vkData.id ? (
 						<SocialNetworkCard
 							socNetworkName={'ВКонтакте'}
-							userName={vkData.username}
-							onLogoutClick={vkData.onLogout}
+							id={vkData.id}
+							logout={vkData.logout}
 						/>
 					) : (
 						<UnauthorizedSocialNetworkCard
 							socNetworkName={'ВКонтакте'}
-							sendRequest={vkData.onConfirm}
+							login={vkData.login}
 						/>
 					)}
 				</div>
