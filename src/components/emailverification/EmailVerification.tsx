@@ -7,14 +7,14 @@ import Logo from '../assets/header/Logo';
 type PropsType = {
 	code: string;
 	verifyEmail: (code: string) => Promise<boolean>;
-	toLoginPagePath: string;
+	toFallbackPath: string;
 	toRegisterPagePath: string;
 };
 
 const EmailVerification: React.FC<PropsType> = ({
 	code,
 	verifyEmail,
-	toLoginPagePath,
+	toFallbackPath,
 	toRegisterPagePath,
 }) => {
 	const [isSuccess, setIsSuccess] = useState(false);
@@ -50,7 +50,7 @@ const EmailVerification: React.FC<PropsType> = ({
 					<p>Ссылка, которая привела вас сюда, скорее всего устарела.</p>
 					<div>
 						<NavLink to={toRegisterPagePath}>
-							<button className={style.buttonStyle}>Регистрация</button>
+							<button className={style.buttonStyle}>На главную</button>
 						</NavLink>
 					</div>
 				</div>
@@ -65,7 +65,7 @@ const EmailVerification: React.FC<PropsType> = ({
 			<div className={style.msg}>
 				<p>Аккаунт успешно подтвержден</p>
 				<div>
-					<NavLink to={toLoginPagePath}>
+					<NavLink to={toFallbackPath}>
 						<button className={style.buttonStyle}>Войти</button>
 					</NavLink>
 				</div>

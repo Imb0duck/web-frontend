@@ -26,8 +26,8 @@ const EmailVerificationContainer: React.FC = () => {
 		<EmailVerification
 			code={code}
 			verifyEmail={verifyEmail}
-			toLoginPagePath={'/login'}
-			toRegisterPagePath={'/register'}
+			toFallbackPath={'/login'}
+			toRegisterPagePath={'/home'}
 		/>
 	);
 };
