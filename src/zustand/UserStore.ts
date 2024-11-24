@@ -5,6 +5,7 @@ import { DEFAULT_ERROR_MESSAGE, userApi, UserResponseCodes } from '../api/API';
 import axios from 'axios';
 
 interface UserStore {
+	requestedSeller: boolean;
 	userData: UserInfoModel | null;
 	setUserData: (data: UserInfoModel) => void;
 	telegramLogin: (telegramId: number) => Promise<string | null>;
@@ -17,9 +18,11 @@ interface UserStore {
 		lastName: string,
 		birthdate: string,
 	) => Promise<string | null>;
+	requestSellerRights: (text: string) => Promise<void>;
 }
 
 export const useUserStore = create<UserStore>()((set) => ({
+	requestedSeller: false,
 	userData: null,
 	setUserData: (data: UserInfoModel) => {
 		set((state) => ({
@@ -123,5 +126,13 @@ export const useUserStore = create<UserStore>()((set) => ({
 		} catch (ignored) {
 			return DEFAULT_ERROR_MESSAGE;
 		}
+	},
+
+	requestSellerRights: async (text: string) => {
+		// ----- API REQUEST ----- \\
+		await new Promise((resolve) => setTimeout(resolve, 1000));
+		console.log(text);
+		// ----- API REQUEST ----- \\
+		set((state) => ({ ...state, requestedSeller: true }));
 	},
 }));

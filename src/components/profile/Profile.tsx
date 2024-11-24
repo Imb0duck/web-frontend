@@ -6,8 +6,10 @@ import { UserCardDataType } from './data/userdata/cards/UserCard';
 
 type PropsType = {
 	userData: UserCardDataType;
+	requestedSeller: boolean;
 	isSeller: boolean;
 	onEditProfileClick: () => void;
+	requestSellerRights: (text: string) => Promise<void>;
 	tgData: SocNetworkType;
 	vkData: SocNetworkType;
 };
@@ -15,6 +17,8 @@ type PropsType = {
 const Profile: React.FC<PropsType> = ({
 	userData,
 	isSeller,
+	requestedSeller,
+	requestSellerRights,
 	onEditProfileClick,
 	tgData,
 	vkData,
@@ -65,6 +69,8 @@ const Profile: React.FC<PropsType> = ({
 					vkData={vkData}
 					telegramData={tgData}
 					isSeller={isSeller}
+					requestedSeller={requestedSeller}
+					requestSellerRights={requestSellerRights}
 					onEditProfileClick={onEditProfileClick}
 					userData={userData}
 				/>

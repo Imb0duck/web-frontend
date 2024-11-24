@@ -9,8 +9,16 @@ import { SocNetworkType } from './data/userdata/UserData';
 import { UserCardDataType } from './data/userdata/cards/UserCard';
 
 const ProfileContainer: React.FC = () => {
-	const { setUserData, userData, telegramLogin, telegramLogout, vkLogin, vkLogout } =
-		useUserStore();
+	const {
+		setUserData,
+		userData,
+		telegramLogin,
+		telegramLogout,
+		vkLogin,
+		vkLogout,
+		requestedSeller,
+		requestSellerRights,
+	} = useUserStore();
 	const navigator = useNavigate();
 	useEffect(() => {
 		if (userData == null) {
@@ -57,6 +65,8 @@ const ProfileContainer: React.FC = () => {
 		<Profile
 			userData={userDataCard}
 			isSeller={userData.isSeller}
+			requestedSeller={requestedSeller}
+			requestSellerRights={requestSellerRights}
 			onEditProfileClick={onEditProfileClick}
 			tgData={tgData}
 			vkData={vkData}
