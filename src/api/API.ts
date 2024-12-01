@@ -5,6 +5,9 @@ import { UserApi } from './UserApi';
 import { useEffect, useState } from 'react';
 import camelcaseKeys from 'camelcase-keys';
 import snakecaseKeys from 'snakecase-keys';
+import { StoreApi } from './StoreApi';
+import { TgApi } from './TgApi';
+import { VkApi } from './VkApi';
 
 export const REFRESH_TOKEN = 'refresh_token';
 export const ACCESS_TOKEN = 'access_token';
@@ -19,6 +22,17 @@ export enum UserResponseCodes {
 	WRONG_PASSWORD = StatusCodes.BAD_REQUEST,
 	VK_ID_IS_USED = StatusCodes.BAD_REQUEST,
 	TELEGRAM_ID_IS_USED = StatusCodes.BAD_REQUEST,
+}
+
+export enum StoreResponseCodes {
+	STORE_NOT_FOUND = StatusCodes.NOT_FOUND,
+	NOT_OWNER = StatusCodes.FORBIDDEN,
+	STORE_TITLE_BUSY = StatusCodes.CONFLICT,
+}
+
+export enum NetworksResponseCodes {
+	NOT_STORE_OWNER = StatusCodes.FORBIDDEN,
+	NETWORK_BUSY = StatusCodes.CONFLICT,
 }
 
 export const DEFAULT_ERROR_MESSAGE = 'Произошла ошибка. Попробуйте позже';
@@ -98,7 +112,10 @@ export const AxiosInstance = ({ children }) => {
 
 			httpClient.instance.interceptors.request.use(
 				function (config) {
-					if (config.data != undefined) {
+					if (
+						config.data != undefined &&
+						config.headers['Content-Type'] === 'application/json'
+					) {
 						config.data = snakecaseKeys(config.data);
 					}
 					return config;
@@ -117,3 +134,15 @@ export const authApi = new AuthApi(httpClient);
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 export const userApi = new UserApi(httpClient);
+
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
+export const storeApi = new StoreApi(httpClient);
+
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
+export const tgApi = new TgApi(httpClient);
+
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
+export const vkApi = new VkApi(httpClient);

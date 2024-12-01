@@ -13,6 +13,7 @@ import 'react-toastify/dist/ReactToastify.css';
 import { ToastContainer } from 'react-toastify';
 import HeaderContainer from './components/header/HeaderContainer';
 import RegisterConfirmation from './components/register/RegistorConfirmation';
+import StoreCreationContainer from './components/store/creation/StoreCreationContainer';
 
 const AppContainer: React.FC = () => {
 	return (
@@ -82,6 +83,14 @@ const App: React.FC = () => {
 							<div className={style.pageWithDefaultHeader}>
 								<HeaderContainer />
 								<ProfileSettingsContainer />
+							</div>
+						}
+					/>
+					<Route
+						path={'/store/new'}
+						element={
+							<div className={style.storeCreationPage}>
+								<StoreCreationContainer />
 							</div>
 						}
 					/>

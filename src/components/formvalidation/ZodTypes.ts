@@ -1,10 +1,19 @@
 import { z } from 'zod';
-export const MIN_NAME_LENGTH = 2;
-export const MAX_NAME_LENGTH = 30;
-export const namesRegexp = new RegExp('^[A-Za-zА-Яа-яёЁ-]+$');
-export const MAX_EMAIL_LENGTH = 128;
-export const MIN_PASSWORD_LENGTH = 8;
-export const MAX_PASSWORD_LENGTH = 64;
+
+const MIN_NAME_LENGTH = 2;
+const MAX_NAME_LENGTH = 30;
+const namesRegexp = new RegExp('^[A-Za-zА-Яа-яёЁ-]+$');
+const MAX_EMAIL_LENGTH = 128;
+const MIN_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_LENGTH = 64;
+
+const MIN_ACTIVITY_TIME_WAIT = 1;
+const MAX_ACTIVITY_TIME_WAIT = 168;
+const ACTIVITY_TIME_WAIT_ERROR_MSG = `*Введите значение 
+										от ${MIN_ACTIVITY_TIME_WAIT} 
+										до ${MAX_ACTIVITY_TIME_WAIT} часов`;
+
+const MIN_PER_ACTIVITY_POINTS = 0.1;
 
 export const firstNameZod = z
 	.string({ required_error: '*Заполните поле' })
@@ -37,3 +46,12 @@ export const emailZod = z
 	.string({ required_error: '*Заполните поле' })
 	.email('*Неправильный E-mail')
 	.max(MAX_EMAIL_LENGTH, '*Слишком длинный E-mail');
+
+export const activityTimeWaitZod = z.coerce
+	.number({ required_error: '*Заполните поле' })
+	.min(MIN_ACTIVITY_TIME_WAIT, ACTIVITY_TIME_WAIT_ERROR_MSG)
+	.max(MAX_ACTIVITY_TIME_WAIT, ACTIVITY_TIME_WAIT_ERROR_MSG);
+
+export const activityPointsZod = z.coerce
+	.number({ required_error: '*Заполните поле' })
+	.min(MIN_PER_ACTIVITY_POINTS, `Введите значение от ${MIN_PER_ACTIVITY_POINTS}`);
