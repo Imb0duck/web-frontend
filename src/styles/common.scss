@@ -6,6 +6,7 @@ $default-buttons-background-color: #d8eaf6;
 $headers-color: #19094a;
 $default-placeholder-color: #aeaeb2;
 $error-color: #f00;
+$cancel-button-color: #f2e1f8;
 $disabled-background-button-color: #cfcfcf;
 $default-shadows: drop-shadow(0 0 12.68px #fff) drop-shadow(0 0 15.36px #fff);
 $linear-gradient-background: linear-gradient(90deg, #e9b3ff 0%, #6180ff 100%);
@@ -62,4 +63,114 @@ $lilian: #efcefa;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
+}
+
+@mixin default-input-box($height) {
+	display: flex;
+	flex-direction: column;
+	justify-content: end;
+	align-items: center;
+	height: $height;
+	width: 100%;
+	margin-bottom: 2%;
+	font-family: $default-font-family;
+
+	.checkbox {
+		width: 90%;
+		display: flex;
+		justify-content: start;
+		align-items: center;
+
+		h3 {
+			margin: auto auto auto 8%;
+		}
+
+		input {
+			min-width: 30px;
+			min-height: 30px;
+		}
+	}
+
+	.input {
+		background-color: white;
+		border-radius: 15px;
+		border-width: 0;
+		min-height: calc($height - 27px);
+		width: 90%;
+		padding: 0 2%;
+		font-size: 0.375em;
+
+		&::placeholder {
+			color: $default-placeholder-color;
+			text-align: left;
+		}
+
+		&:focus {
+			outline: none;
+		}
+	}
+
+	textarea {
+		resize: none;
+		padding-block: 10px !important;
+	}
+
+	.error {
+		width: 90%;
+		padding: 0 2%;
+		font-size: 0.3em;
+		color: $error-color;
+	}
+}
+
+@mixin small-input-box($height) {
+	display: flex;
+	flex-direction: column;
+	justify-content: end;
+	align-items: end;
+	min-height: $height;
+	width: 100%;
+	font-family: $default-font-family;
+
+	.input {
+		background-color: white;
+		border-radius: 15px;
+		border-width: 0;
+		min-height: calc($height - 22px);
+		width: 15%;
+		padding: 0 2%;
+		font-size: 1em;
+
+		&::placeholder {
+			color: $default-placeholder-color;
+			text-align: left;
+		}
+
+		&:focus {
+			outline: none;
+		}
+	}
+
+	.error {
+		margin: 0;
+		width: 100%;
+		padding: 0 5%;
+		font-size: 0.25em;
+		color: $error-color;
+	}
+
+	label {
+		width: 100%;
+		display: flex;
+		justify-content: start;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 10px;
+		padding: 0 5%;
+		font-size: 0.3em;
+
+		:first-child {
+			width: 50%;
+		}
+	}
 }

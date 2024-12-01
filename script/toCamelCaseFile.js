@@ -6,7 +6,7 @@ const convertSnakeToPascal = (str) => {
 
 const processFile = (filePath) => {
 	const fileContent = fs.readFileSync(filePath, 'utf-8');
-	const modifiedContent = fileContent.replace(/([a-z]+)_([a-z]+)/g, (match, part1, part2) => {
+	const modifiedContent = fileContent.replaceAll(/([a-z]+)_([a-z]+)/g, (match, part1, part2) => {
 		return `${part1}${part2.charAt(0).toUpperCase()}${part2.slice(1)}`;
 	});
 	fs.writeFileSync(filePath, modifiedContent);
