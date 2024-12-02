@@ -22,6 +22,7 @@ export const useHomeStore = create<StoreState>((set) => ({
 				name: store.title,
 				logoUrl: store.logoUrl,
 			}));
+
 			set({ stores, isLoading: false });
 		} catch (error) {
 			set({ error: 'Unable to load stores', isLoading: false });

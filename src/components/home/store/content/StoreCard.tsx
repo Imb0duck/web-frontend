@@ -9,7 +9,9 @@ interface StoreCardProps {
 const StoreCard: React.FC<StoreCardProps> = ({ name, logoUrl }) => {
 	return (
 		<div className={style.storeCard}>
-			<img src={logoUrl} alt={name} className={style.storeLogo} />
+			<div className={style.storeImage}>
+				<img src={logoUrl} alt={name} />
+			</div>
 			<div className={style.storeName}>{name}</div>
 		</div>
 	);
