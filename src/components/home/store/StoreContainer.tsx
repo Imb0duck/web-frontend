@@ -1,10 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import Store from './Store';
-import type { StoreType } from './Store';
 import { useHomeStore } from '../../../zustand/HomeStore';
 import Preloader from '../../assets/preloader/Preloader';
+import { toast } from 'react-toastify';
 import style from './Store.module.scss';
-import { ToastContainer, toast } from 'react-toastify';
 
 const StoreContainer: React.FC = () => {
 	const { stores, isLoading, error, fetchStores } = useHomeStore();
@@ -15,7 +14,7 @@ const StoreContainer: React.FC = () => {
 
 	if (isLoading) {
 		return (
-			<div style={style.preloader}>
+			<div className={style.preloader}>
 				<Preloader />
 			</div>
 		);
