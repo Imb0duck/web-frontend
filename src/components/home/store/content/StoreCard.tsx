@@ -3,12 +3,13 @@ import style from './StoreCard.module.scss';
 
 interface StoreCardProps {
 	name: string;
+	logoUrl?: string;
 }
 
-const StoreCard: React.FC<StoreCardProps> = ({ name }) => {
+const StoreCard: React.FC<StoreCardProps> = ({ name, logoUrl }) => {
 	return (
 		<div className={style.storeCard}>
-			<div className={style.storeImage}></div>
+			<img src={logoUrl} alt={name} className={style.storeLogo} />
 			<div className={style.storeName}>{name}</div>
 		</div>
 	);
