@@ -11,7 +11,7 @@ const StoreGrid: React.FC<StoreGridPropsType> = ({ stores }) => {
 	return (
 		<div className={style.storeGrid}>
 			{stores.map((store) => (
-				<StoreCard key={store.id} name={store.name} />
+				<StoreCard key={store.id} name={store.name} logoUrl={store.logoUrl} />
 			))}
 		</div>
 	);

@@ -2,9 +2,9 @@ import React from 'react';
 import StoreGrid from './content/StoreGrid';
 
 export type StoreType = {
-	id: number;
+	id: string;
 	name: string;
-	logoUrl: string;
+	logoUrl?: string;
 };
 
 type StorePropsType = {

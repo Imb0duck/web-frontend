@@ -13,10 +13,12 @@
 	}
 }
 
-.storeImage {
+.storeLogo {
+	width: 100%;
 	background-color: white;
 	height: 418px;
 	border-radius: 47px;
+	object-fit: cover;
 }
 
 // TODO: Корректно обрабатывать названия, которые не помещаются в одной строке. На момент написания комментария в дизайне не отрисовано.
