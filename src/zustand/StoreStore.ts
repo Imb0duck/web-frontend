@@ -1,63 +1,25 @@
 import { create } from 'zustand/react';
-import { DEFAULT_ERROR_MESSAGE, storeApi, StoreResponseCodes } from '../api/API';
-import axios from 'axios';
-import { produce } from 'immer';
+import { storeApi } from '../api/API';
+
+const DEFAULT_LOGO =
+	'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQYVRu9gTD5fVbPwperoGdQj1YB533S5ewlKw&s';
 
 interface StoreStore {
-	creationStoreId: string | null;
-	logo: File | null;
-	setLogo: (logo: File) => Promise<unknown>;
-	createStore: (
-		title: string,
-		description: string,
-	) => Promise<{ creationStoreId: string | null; error: string | null }>;
+	logo: string | null;
+	loadLogo: (storeId: string) => Promise<void>;
 }
 
 export const useStoreStore = create<StoreStore>()((set, get) => ({
-	creationStoreId: null,
 	logo: null,
-	setLogo: async (logo: File) => {
-		set((state) => ({
-			...state,
-			logo: logo,
-		}));
-	},
-	createStore: async (title: string, description: string) => {
+	loadLogo: async (storeId: string) => {
 		try {
-			const response = await storeApi.stores.createStore({
-				title: title,
-				description: description,
-			});
-			set(
-				produce((state) => {
-					state.creationStoreId = response.data.storeId;
-				}),
-			);
+			const response = await storeApi.stores.getStoreInfoShort(storeId);
+			if (response.data.logoUrl == undefined) {
+				set((state) => ({ ...state, logo: DEFAULT_LOGO }));
+			}
+			set((state) => ({ ...state, logo: response.data.logoUrl }));
 		} catch (e) {
-			if (axios.isAxiosError(e)) {
-				if (e.status === StoreResponseCodes.STORE_TITLE_BUSY) {
-					return { creationStoreId: null, error: 'Название магазина занято' };
-				}
-			}
-			return { creationStoreId: null, error: DEFAULT_ERROR_MESSAGE };
+			throw new Error('Invalid link');
 		}
-		const logo = get().logo;
-		const creationStoreId = get().creationStoreId;
-		if (logo && creationStoreId) {
-			try {
-				await storeApi.stores.updateStoreLogo(creationStoreId, { logo });
-			} catch (e) {
-				if (axios.isAxiosError(e)) {
-					if (e.status === StoreResponseCodes.STORE_NOT_FOUND) {
-						return { creationStoreId: null, error: 'Магазин не создался' };
-					} else if (e.status === StoreResponseCodes.NOT_OWNER) {
-						return { creationStoreId: null, error: 'Вы не владелец магазина' };
-					}
-				} else {
-					return { creationStoreId: null, error: DEFAULT_ERROR_MESSAGE };
-				}
-			}
-		}
-		return { creationStoreId, error: null };
 	},
 }));

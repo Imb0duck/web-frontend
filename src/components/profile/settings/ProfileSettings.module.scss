@@ -64,7 +64,7 @@
 			}
 
 			.form {
-				.dataBlock {
+				.menuBlock {
 					display: grid;
 					grid-template-columns: 1fr 1fr;
 					grid-template-rows: auto auto;
@@ -176,7 +176,7 @@
 				width: 80%;
 
 				.form {
-					.dataBlock {
+					.menuBlock {
 						display: flex;
 						flex-flow: column nowrap;
 						flex: 1 auto;

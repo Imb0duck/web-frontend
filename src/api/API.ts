@@ -45,7 +45,7 @@ const securityWorker = (): AxiosRequestConfig => {
 	return result;
 };
 
-const httpClient = new HttpClient({
+const defaultConfig = {
 	baseURL:
 		import.meta.env.VITE_NODE_ENV === 'production'
 			? import.meta.env.VITE_API_URL
@@ -54,7 +54,72 @@ const httpClient = new HttpClient({
 		withCredentials: true,
 	},
 	securityWorker: securityWorker,
-});
+};
+
+const httpClient = new HttpClient(defaultConfig);
+
+const httpClientNoRedirect = new HttpClient(defaultConfig);
+
+const responseInterceptor = (client: HttpClient, onFailFunc: () => void) => {
+	client.instance.interceptors.response.use(
+		(response) => {
+			response.data = camelcaseKeys(response.data);
+			return response;
+		},
+		async (error) => {
+			if (error.response?.status === StatusCodes.UNAUTHORIZED) {
+				if ('Authorization' in error.config.headers) {
+					const token = localStorage.getItem(REFRESH_TOKEN);
+					if (!token) {
+						onFailFunc();
+						return Promise.reject(error);
+					}
+
+					// here config of original request, response of that was intercepted. It's need for avoid cycles of 401 codes from refresh
+					const originalConfig = error.config;
+					if (!originalConfig._isRetry) {
+						originalConfig._isRetry = true;
+
+						try {
+							const response = await authApi.auth.postRefresh({
+								refreshToken: token,
+							});
+							localStorage.setItem(ACCESS_TOKEN, response.data.accessToken);
+							localStorage.setItem(REFRESH_TOKEN, response.data.refreshToken);
+							originalConfig.headers.Authorization = `Bearer ${response.data.accessToken}`;
+
+							return httpClient.instance(originalConfig);
+						} catch (refreshError) {
+							onFailFunc();
+							localStorage.removeItem(REFRESH_TOKEN);
+							localStorage.removeItem(ACCESS_TOKEN);
+							return Promise.reject(error);
+						}
+					}
+					return Promise.reject(error);
+				} else {
+					return Promise.reject(error);
+				}
+			} else {
+				return Promise.reject(error);
+			}
+		},
+	);
+};
+
+const requestInterceptor = (client: HttpClient) => {
+	client.instance.interceptors.request.use(
+		function (config) {
+			if (config.data != undefined && config.headers['Content-Type'] === 'application/json') {
+				config.data = snakecaseKeys(config.data);
+			}
+			return config;
+		},
+		function (error) {
+			return Promise.reject(error);
+		},
+	);
+};
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
@@ -65,65 +130,12 @@ export const AxiosInstance = ({ children }) => {
 	useEffect(() => {
 		setInterceptorInitialized(true);
 		return () => {
-			httpClient.instance.interceptors.response.use(
-				(response) => {
-					response.data = camelcaseKeys(response.data);
-					return response;
-				},
-				async (error) => {
-					if (error.response?.status === StatusCodes.UNAUTHORIZED) {
-						if ('Authorization' in error.config.headers) {
-							const token = localStorage.getItem(REFRESH_TOKEN);
-							if (!token) {
-								window.location.href = '/login';
-								return Promise.reject(error);
-							}
-
-							// here config of original request, response of that was intercepted. It's need for avoid cycles of 401 codes from refresh
-							const originalConfig = error.config;
-							if (!originalConfig._isRetry) {
-								originalConfig._isRetry = true;
-
-								try {
-									const response = await authApi.auth.postRefresh({
-										refreshToken: token,
-									});
-									localStorage.setItem(ACCESS_TOKEN, response.data.accessToken);
-									localStorage.setItem(REFRESH_TOKEN, response.data.refreshToken);
-									originalConfig.headers.Authorization = `Bearer ${response.data.accessToken}`;
-
-									return httpClient.instance(originalConfig);
-								} catch (refreshError) {
-									window.location.href = '/login';
-									localStorage.removeItem(REFRESH_TOKEN);
-									localStorage.removeItem(ACCESS_TOKEN);
-									return Promise.reject(error);
-								}
-							}
-							return Promise.reject(error);
-						} else {
-							return Promise.reject(error);
-						}
-					} else {
-						return Promise.reject(error);
-					}
-				},
-			);
-
-			httpClient.instance.interceptors.request.use(
-				function (config) {
-					if (
-						config.data != undefined &&
-						config.headers['Content-Type'] === 'application/json'
-					) {
-						config.data = snakecaseKeys(config.data);
-					}
-					return config;
-				},
-				function (error) {
-					return Promise.reject(error);
-				},
-			);
+			responseInterceptor(httpClient, () => {
+				window.location.href = '/login';
+			});
+			requestInterceptor(httpClient);
+			responseInterceptor(httpClientNoRedirect, () => ({}));
+			requestInterceptor(httpClientNoRedirect);
 		};
 	}, [interceptorInitialized]);
 	return interceptorInitialized && children;
@@ -146,3 +158,7 @@ export const tgApi = new TgApi(httpClient);
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 export const vkApi = new VkApi(httpClient);
+
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
+export const userApiNoRedirect = new UserApi(httpClientNoRedirect);

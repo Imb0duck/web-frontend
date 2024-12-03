@@ -1,5 +1,5 @@
-import React from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import LoginContainer from './components/login/LoginContainer';
 import HomeContainer from './components/home/HomeContainer';
 import style from './App.module.scss';
@@ -11,9 +11,15 @@ import PageNotFound from './components/pagenotfound/PageNotFound';
 import ProfileSettingsContainer from './components/profile/settings/ProfileSettingsContainer';
 import 'react-toastify/dist/ReactToastify.css';
 import { ToastContainer } from 'react-toastify';
-import HeaderContainer from './components/header/HeaderContainer';
+import MainHeaderContainer from './components/header/MainHeaderContainer';
 import RegisterConfirmation from './components/register/RegistorConfirmation';
 import StoreCreationContainer from './components/store/creation/StoreCreationContainer';
+import StoreHeaderContainer from './components/header/StoreHeaderContainer';
+import StoreContainer from './components/store/StoreContainer';
+import { useStoreStore } from './zustand/StoreStore';
+import Preloader from './components/assets/preloader/Preloader';
+import Modal from './components/assets/modal/Modal';
+import InvoiceCard from './components/store/cards/InvoiceCard';
 
 const AppContainer: React.FC = () => {
 	return (
@@ -72,7 +78,7 @@ const App: React.FC = () => {
 						path={'/profile'}
 						element={
 							<div className={style.pageWithDefaultHeader}>
-								<HeaderContainer />
+								<MainHeaderContainer />
 								<ProfileContainer />
 							</div>
 						}
@@ -81,7 +87,7 @@ const App: React.FC = () => {
 						path={'/profile/settings'}
 						element={
 							<div className={style.pageWithDefaultHeader}>
-								<HeaderContainer />
+								<MainHeaderContainer />
 								<ProfileSettingsContainer />
 							</div>
 						}
@@ -95,6 +101,14 @@ const App: React.FC = () => {
 						}
 					/>
 					<Route path={'/404'} element={<PageNotFound />} />
+					<Route
+						path={'/store/:storeId'}
+						element={
+							<WithStoreHeader>
+								<StoreContainer />
+							</WithStoreHeader>
+						}
+					/>
 					<Route path={'*'} element={<Navigate to={'/404'} />} />
 				</Routes>
 			</BrowserRouter>
@@ -111,6 +125,53 @@ const App: React.FC = () => {
 				pauseOnHover
 				theme="light"
 			/>
+		</div>
+	);
+};
+
+type WithStoreHeaderProps = {
+	children: React.ReactNode;
+};
+
+const WithStoreHeader: React.FC<WithStoreHeaderProps> = ({ children }) => {
+	const { storeId } = useParams() as { storeId: string };
+	const { loadLogo, logo } = useStoreStore();
+	const navigate = useNavigate();
+
+	const [modalIsActive, setModalIsActive] = useState(false);
+
+	const onInvoiceClick = () => {
+		setModalIsActive(true);
+	};
+
+	useEffect(() => {
+		loadLogo(storeId)
+			.then(() => ({}))
+			.catch(() => navigate('/404'));
+	}, [storeId, logo, loadLogo, navigate]);
+
+	if (!logo) {
+		return (
+			<div className={style.loading}>
+				<Preloader />
+			</div>
+		);
+	}
+
+	return (
+		<div className={style.pageWithDefaultHeader}>
+			<StoreHeaderContainer logo={logo} onInvoiceClick={onInvoiceClick} />
+			{children}
+			<Modal active={modalIsActive} setActive={setModalIsActive}>
+				<InvoiceCard
+					vkCommentCost={1000}
+					tgBoostCost={100}
+					tgCommentCost={400}
+					tgReactionCost={400}
+					vkLikeCost={100022}
+					invoiceValue={12000}
+				/>
+			</Modal>
 		</div>
 	);
 };

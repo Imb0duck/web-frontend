@@ -3,13 +3,13 @@ import StoreCreation from './StoreCreation';
 import { useNavigate } from 'react-router-dom';
 import { userApi } from '../../../api/API';
 import { useUserStore } from '../../../zustand/UserStore';
-import { useStoreStore } from '../../../zustand/StoreStore';
+import { useStoreCreationStore } from '../../../zustand/StoreCreationStore';
 import { useTgStore } from '../../../zustand/TgStore';
 import { useVkStore } from '../../../zustand/VkStore';
 
 const StoreCreationContainer: React.FC = () => {
 	const { userData, setUserData } = useUserStore();
-	const { creationStoreId, setLogo, createStore } = useStoreStore();
+	const { creationStoreId, setLogo, createStore } = useStoreCreationStore();
 	const { createTgChannelActivity } = useTgStore();
 	const { createVkGroupActivity } = useVkStore();
 	const navigator = useNavigate();
