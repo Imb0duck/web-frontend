@@ -1,5 +1,5 @@
 import React, { FC } from 'react';
-import style from '../Header.module.scss';
+import style from '../MainHeader.module.scss';
 import person_circle from '../../../assets/profile.svg';
 
 type PropsType = {

@@ -1,5 +1,5 @@
 import React from 'react';
-import style from './Header.module.scss';
+import style from './MainHeader.module.scss';
 import search from '../../assets/search.svg';
 
 type HeaderPropsType = {
@@ -8,7 +8,7 @@ type HeaderPropsType = {
 	content?: JSX.Element;
 };
 
-const Header: React.FC<HeaderPropsType> = ({
+const MainHeader: React.FC<HeaderPropsType> = ({
 	onHomeClick,
 	// eslint-disable-next-line @typescript-eslint/naming-convention
 	content,
@@ -31,4 +31,4 @@ const Header: React.FC<HeaderPropsType> = ({
 	);
 };
 
-export default Header;
+export default MainHeader;

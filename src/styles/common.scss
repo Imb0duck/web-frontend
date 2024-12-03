@@ -174,3 +174,16 @@ $lilian: #efcefa;
 		}
 	}
 }
+
+@mixin show-few-lines-with-no-overflow($font-size, $lines-count, $line-height) {
+	font-size: $font-size;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: $lines-count;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	height: $line-height * $lines-count;
+	line-height: $line-height;
+	word-break: break-all;
+	text-align: start;
+}
