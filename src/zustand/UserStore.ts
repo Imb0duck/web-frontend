@@ -8,6 +8,7 @@ interface UserStore {
 	requestedSeller: boolean;
 	userData: UserInfoModel | null;
 	setUserData: (data: UserInfoModel) => void;
+	clearUserData: () => void;
 	telegramLogin: (telegramId: number) => Promise<string | null>;
 	vkLogin: (telegramId: number) => Promise<string | null>;
 	telegramLogout: () => Promise<void>;
@@ -24,10 +25,18 @@ interface UserStore {
 export const useUserStore = create<UserStore>()((set) => ({
 	requestedSeller: false,
 	userData: null,
+
 	setUserData: (data: UserInfoModel) => {
 		set((state) => ({
 			...state,
 			userData: data,
+		}));
+	},
+
+	clearUserData: () => {
+		set((state) => ({
+			...state,
+			userData: null,
 		}));
 	},
 
