@@ -8,11 +8,12 @@ import {
 } from '../api/API';
 import axios from 'axios';
 
-interface LoginStore {
+interface AuthStore {
 	login: (login: string, password: string) => Promise<void>;
+	logout: () => Promise<void>;
 }
 
-export const useLoginStore = create<LoginStore>()(() => ({
+export const useAuthStore = create<AuthStore>()(() => ({
 	login: async (login: string, password: string) => {
 		try {
 			const response = await authApi.auth.postLogin({ email: login, password });
@@ -27,5 +28,20 @@ export const useLoginStore = create<LoginStore>()(() => ({
 			}
 			throw new Error(DEFAULT_ERROR_MESSAGE);
 		}
+	},
+
+	logout: async () => {
+		const token = localStorage.getItem(REFRESH_TOKEN);
+		if (!token) {
+			localStorage.removeItem(ACCESS_TOKEN);
+			return;
+		}
+		try {
+			await authApi.auth.postLogout({ refreshToken: token });
+		} catch (ignored) {
+			/* empty */
+		}
+		localStorage.removeItem(ACCESS_TOKEN);
+		localStorage.removeItem(REFRESH_TOKEN);
 	},
 }));

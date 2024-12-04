@@ -30,9 +30,17 @@ export const lastNameZod = z
 export const birthdateZod = z
 	.string({ required_error: '*Заполните поле' })
 	.date()
-	.refine((value) => new Date() > new Date(value), {
-		message: '*О, вы из будущего?',
-	});
+	.refine(
+		(value) => {
+			const selectedDate = new Date(value);
+			selectedDate.setDate(selectedDate.getDate() + 1); // ignore timezone
+			const today = new Date();
+			return selectedDate < today;
+		},
+		{
+			message: 'Выберите корректную дату',
+		},
+	);
 
 export const passwordZod = z
 	.string({ required_error: '*Заполните поле' })
