@@ -1,6 +1,6 @@
 import React from 'react';
 import style from './Store.module.scss';
-import noLogo from '../../assets/no-logo.jpg';
+import noLogo from '../../assets/no-logo.svg';
 
 const obeme = 'https://pikuco.ru/upload/test_stable/8e2/8e20ddff2efc7971be74102d34e7d4b7.webp';
 

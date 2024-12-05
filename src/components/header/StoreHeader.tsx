@@ -1,7 +1,7 @@
 import React from 'react';
 import style from './StoreHeader.module.scss';
 import personCircle from '../../assets/profile.svg';
-import patientList from '../../assets/patient-list.png';
+import userInvoice from '../../assets/user-invoice.svg';
 
 type PropsType = {
 	isAuth: boolean;
@@ -22,7 +22,7 @@ const StoreHeader: React.FC<PropsType> = ({ isAuth, logoUrl, onInvoiceClick }) =
 				) : (
 					<Card text={'Войти'} logoUrl={personCircle} />
 				)}
-				<Card text={'Мой счёт'} logoUrl={patientList} onClick={onInvoiceClick} />
+				<Card text={'Мой счёт'} logoUrl={userInvoice} onClick={onInvoiceClick} />
 			</div>
 		</div>
 	);
