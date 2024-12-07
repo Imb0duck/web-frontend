@@ -13,7 +13,7 @@ export enum Networks {
 export const NetworksEnum = z.nativeEnum(Networks);
 
 export const tgSchema = z.object({
-	tgChatId: z.coerce.number({ required_error: '*Заполните поле' }),
+	tgChatId: z.number({ required_error: '*Заполните поле', invalid_type_error: '*Введите число' }),
 	commentTimeWait: activityTimeWaitZod,
 	perCommentPoints: activityPointsZod,
 	boostTimeWait: activityTimeWaitZod,

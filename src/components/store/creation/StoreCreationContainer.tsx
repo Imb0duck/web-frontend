@@ -2,16 +2,16 @@ import React, { useEffect } from 'react';
 import StoreCreation from './StoreCreation';
 import { useNavigate } from 'react-router-dom';
 import { userApi } from '../../../api/API';
-import { useUserStore } from '../../../zustand/UserStore';
-import { useStoreCreationStore } from '../../../zustand/StoreCreationStore';
-import { useTgStore } from '../../../zustand/TgStore';
-import { useVkStore } from '../../../zustand/VkStore';
+import { useUserStorage } from '../../../zustand/UserStorage';
+import { useStoreCreationStorage } from '../../../zustand/StoreCreationStorage';
+import { useTgStorage } from '../../../zustand/TgStorage';
+import { useVkStorage } from '../../../zustand/VkStorage';
 
 const StoreCreationContainer: React.FC = () => {
-	const { userData, setUserData } = useUserStore();
-	const { creationStoreId, setLogo, createStore } = useStoreCreationStore();
-	const { createTgChannelActivity } = useTgStore();
-	const { createVkGroupActivity } = useVkStore();
+	const { userData, setUserData } = useUserStorage();
+	const { creationStoreId, setLogo, createStore } = useStoreCreationStorage();
+	const { createTgChannelActivity } = useTgStorage();
+	const { createVkGroupActivity } = useVkStorage();
 	const navigator = useNavigate();
 
 	useEffect(() => {

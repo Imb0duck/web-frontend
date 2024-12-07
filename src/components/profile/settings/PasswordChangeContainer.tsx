@@ -1,9 +1,9 @@
 import React from 'react';
 import PasswordChange from './PasswordChange';
-import { useUserStore } from '../../../zustand/UserStore';
+import { useUserStorage } from '../../../zustand/UserStorage';
 
 const PasswordChangeContainer: React.FC = () => {
-	const { changePassword } = useUserStore();
+	const { changePassword } = useUserStorage();
 	return <PasswordChange changePassword={changePassword} />;
 };
 

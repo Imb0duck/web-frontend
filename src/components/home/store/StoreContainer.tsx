@@ -1,12 +1,12 @@
 import React, { useEffect } from 'react';
 import Store from './Store';
-import { useHomeStore } from '../../../zustand/HomeStore';
+import { useHomeStorage } from '../../../zustand/HomeStorage';
 import Preloader from '../../assets/preloader/Preloader';
 import { toast } from 'react-toastify';
 import style from './Store.module.scss';
 
 const StoreContainer: React.FC = () => {
-	const { stores, isLoading, error, fetchStores } = useHomeStore();
+	const { stores, isLoading, error, fetchStores } = useHomeStorage();
 
 	useEffect(() => {
 		fetchStores();

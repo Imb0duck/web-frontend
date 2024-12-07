@@ -27,12 +27,19 @@ export enum UserResponseCodes {
 export enum StoreResponseCodes {
 	STORE_NOT_FOUND = StatusCodes.NOT_FOUND,
 	NOT_OWNER = StatusCodes.FORBIDDEN,
+	NOT_SELLER = StatusCodes.FORBIDDEN,
 	STORE_TITLE_BUSY = StatusCodes.CONFLICT,
 }
 
 export enum NetworksResponseCodes {
 	NOT_STORE_OWNER = StatusCodes.FORBIDDEN,
 	NETWORK_BUSY = StatusCodes.CONFLICT,
+}
+
+export enum ProductResponseCodes {
+	NOT_STORE_OWNER = StatusCodes.FORBIDDEN,
+	NOT_PRODUCT_OWNER = StatusCodes.FORBIDDEN,
+	PRODUCT_NOT_FOUND = StatusCodes.NOT_FOUND,
 }
 
 export const DEFAULT_ERROR_MESSAGE = 'Произошла ошибка. Попробуйте позже';
@@ -112,6 +119,9 @@ const requestInterceptor = (client: HttpClient) => {
 		function (config) {
 			if (config.data != undefined && config.headers['Content-Type'] === 'application/json') {
 				config.data = snakecaseKeys(config.data);
+			}
+			if (config.params != undefined) {
+				config.params = snakecaseKeys(config.params);
 			}
 			return config;
 		},

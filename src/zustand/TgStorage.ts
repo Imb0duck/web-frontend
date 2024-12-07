@@ -1,20 +1,20 @@
 import { create } from 'zustand/react';
 import { z } from 'zod';
-import { vkSchema } from '../components/formvalidation/StoreCreationFormSchema';
-import { DEFAULT_ERROR_MESSAGE, NetworksResponseCodes, vkApi } from '../api/API';
+import { tgSchema } from '../components/formvalidation/StoreCreationFormSchema';
+import { DEFAULT_ERROR_MESSAGE, NetworksResponseCodes, tgApi } from '../api/API';
 import axios from 'axios';
 
-interface VkStoreType {
-	createVkGroupActivity: (
+interface TgStorage {
+	createTgChannelActivity: (
 		storeId: string,
-		data: z.infer<typeof vkSchema>,
+		data: z.infer<typeof tgSchema>,
 	) => Promise<string | null>;
 }
 
-export const useVkStore = create<VkStoreType>(() => ({
-	createVkGroupActivity: async (storeId: string, data: z.infer<typeof vkSchema>) => {
+export const useTgStorage = create<TgStorage>(() => ({
+	createTgChannelActivity: async (storeId: string, data: z.infer<typeof tgSchema>) => {
 		try {
-			await vkApi.activity.activityCreate({ storeId, ...data });
+			await tgApi.activity.createTgChannelActivity({ storeId, ...data });
 		} catch (e) {
 			if (axios.isAxiosError(e)) {
 				if (e.status === NetworksResponseCodes.NOT_STORE_OWNER) {
