@@ -3,7 +3,9 @@ services:
   build: .
   environment:
    - NODE_ENV=production
-    
+  networks:
+    - internal-frontend-network
+
 networks:
   internal-frontend-network:
     external: true
