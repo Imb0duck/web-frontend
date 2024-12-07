@@ -38,7 +38,7 @@ export const birthdateZod = z
 			return selectedDate < today;
 		},
 		{
-			message: 'Выберите корректную дату',
+			message: '*Выберите корректную дату',
 		},
 	);
 
@@ -62,4 +62,4 @@ export const activityTimeWaitZod = z.coerce
 
 export const activityPointsZod = z.coerce
 	.number({ required_error: '*Заполните поле' })
-	.min(MIN_PER_ACTIVITY_POINTS, `Введите значение от ${MIN_PER_ACTIVITY_POINTS}`);
+	.min(MIN_PER_ACTIVITY_POINTS, `*Введите значение от ${MIN_PER_ACTIVITY_POINTS}`);
