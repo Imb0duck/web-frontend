@@ -45,6 +45,13 @@
 	overflow: auto;
 }
 
+.productCreationPage {
+	background: common.$radial-gradient-background;
+	min-height: 100vh;
+	max-width: 100vw;
+	overflow: auto;
+}
+
 .loading {
 	background: common.$radial-gradient-background;
 	min-height: 100vh;
