@@ -3,7 +3,7 @@ import { DEFAULT_ERROR_MESSAGE, storeApi, StoreResponseCodes } from '../api/API'
 import axios from 'axios';
 import { produce } from 'immer';
 
-interface StoreCreationStore {
+interface StoreCreationStorage {
 	creationStoreId: string | null;
 	logo: File | null;
 	setLogo: (logo: File) => Promise<unknown>;
@@ -13,7 +13,7 @@ interface StoreCreationStore {
 	) => Promise<{ creationStoreId: string | null; error: string | null }>;
 }
 
-export const useStoreCreationStore = create<StoreCreationStore>()((set, get) => ({
+export const useStoreCreationStorage = create<StoreCreationStorage>()((set, get) => ({
 	creationStoreId: null,
 	logo: null,
 	setLogo: async (logo: File) => {

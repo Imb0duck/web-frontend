@@ -1,7 +1,7 @@
 import { create } from 'zustand/react';
 import { userApi } from '../api/API';
 
-interface RegisterStore {
+interface RegisterStorage {
 	register: (
 		firstName: string,
 		lastName: string,
@@ -11,7 +11,7 @@ interface RegisterStore {
 	) => Promise<void>;
 }
 
-export const useRegisterStore = create<RegisterStore>()(() => ({
+export const useRegisterStorage = create<RegisterStorage>()(() => ({
 	register: async (
 		firstName: string,
 		lastName: string,

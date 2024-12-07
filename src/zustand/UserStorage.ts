@@ -4,7 +4,7 @@ import { produce } from 'immer';
 import { DEFAULT_ERROR_MESSAGE, userApi, UserResponseCodes } from '../api/API';
 import axios from 'axios';
 
-interface UserStore {
+interface UserStorage {
 	requestedSeller: boolean;
 	userData: UserInfoModel | null;
 	setUserData: (data: UserInfoModel) => void;
@@ -22,7 +22,7 @@ interface UserStore {
 	requestSellerRights: (text: string) => Promise<void>;
 }
 
-export const useUserStore = create<UserStore>()((set) => ({
+export const useUserStorage = create<UserStorage>()((set) => ({
 	requestedSeller: false,
 	userData: null,
 

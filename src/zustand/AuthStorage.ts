@@ -8,12 +8,12 @@ import {
 } from '../api/API';
 import axios from 'axios';
 
-interface AuthStore {
+interface AuthStorage {
 	login: (login: string, password: string) => Promise<void>;
 	logout: () => Promise<void>;
 }
 
-export const useAuthStore = create<AuthStore>()(() => ({
+export const useAuthStorage = create<AuthStorage>()(() => ({
 	login: async (login: string, password: string) => {
 		try {
 			const response = await authApi.auth.postLogin({ email: login, password });

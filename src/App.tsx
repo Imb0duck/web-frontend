@@ -16,10 +16,11 @@ import RegisterConfirmation from './components/register/RegistorConfirmation';
 import StoreCreationContainer from './components/store/creation/StoreCreationContainer';
 import StoreHeaderContainer from './components/header/StoreHeaderContainer';
 import StoreContainer from './components/store/StoreContainer';
-import { useStoreStore } from './zustand/StoreStore';
+import { useStoreStorage } from './zustand/StoreStorage';
 import Preloader from './components/assets/preloader/Preloader';
 import Modal from './components/assets/modal/Modal';
 import InvoiceCard from './components/store/cards/InvoiceCard';
+import ProductCreationContainer from './components/product/creation/ProductCreationContainer';
 
 const AppContainer: React.FC = () => {
 	return (
@@ -109,6 +110,14 @@ const App: React.FC = () => {
 							</WithStoreHeader>
 						}
 					/>
+					<Route
+						path={'/item/new'}
+						element={
+							<div className={style.productCreationPage}>
+								<ProductCreationContainer />
+							</div>
+						}
+					/>
 					<Route path={'*'} element={<Navigate to={'/404'} />} />
 				</Routes>
 			</BrowserRouter>
@@ -135,7 +144,7 @@ type WithStoreHeaderProps = {
 
 const WithStoreHeader: React.FC<WithStoreHeaderProps> = ({ children }) => {
 	const { storeId } = useParams() as { storeId: string };
-	const { loadLogo, logo } = useStoreStore();
+	const { loadLogo, logo } = useStoreStorage();
 	const navigate = useNavigate();
 
 	const [modalIsActive, setModalIsActive] = useState(false);

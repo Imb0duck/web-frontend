@@ -1,12 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import ProfileSettings from './ProfileSettings';
-import { useUserStore } from '../../../zustand/UserStore';
+import { useUserStorage } from '../../../zustand/UserStorage';
 import Preloader from '../../assets/preloader/Preloader';
 import { userApi } from '../../../api/API';
 import style from './ProfileSettings.module.scss';
 
 const ProfileSettingsContainer: React.FC = () => {
-	const { userData, setUserData, changeUserData } = useUserStore();
+	const { userData, setUserData, changeUserData } = useUserStorage();
 
 	useEffect(() => {
 		if (userData == null) {

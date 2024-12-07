@@ -2,14 +2,14 @@ import { create } from 'zustand/react';
 import { storeApi } from '../api/API';
 import type { StoreType } from '../components/home/store/Store';
 
-interface StoreState {
+interface HomeStorage {
 	stores: StoreType[];
 	isLoading: boolean;
 	error: string | null;
 	fetchStores: () => Promise<void>;
 }
 
-export const useHomeStore = create<StoreState>((set) => ({
+export const useHomeStorage = create<HomeStorage>((set) => ({
 	stores: [],
 	isLoading: false,
 	error: null,

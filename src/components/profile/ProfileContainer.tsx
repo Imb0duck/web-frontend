@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import Profile from './Profile';
-import { useUserStore } from '../../zustand/UserStore';
+import { useUserStorage } from '../../zustand/UserStorage';
 import { userApi } from '../../api/API';
 import Preloader from '../assets/preloader/Preloader';
 import style from './Profile.module.scss';
@@ -18,7 +18,7 @@ const ProfileContainer: React.FC = () => {
 		vkLogout,
 		requestedSeller,
 		requestSellerRights,
-	} = useUserStore();
+	} = useUserStorage();
 	const navigator = useNavigate();
 	useEffect(() => {
 		if (userData == null) {
