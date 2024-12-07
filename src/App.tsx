@@ -20,7 +20,6 @@ import { useStoreStore } from './zustand/StoreStore';
 import Preloader from './components/assets/preloader/Preloader';
 import Modal from './components/assets/modal/Modal';
 import InvoiceCard from './components/store/cards/InvoiceCard';
-import ProductCreationContainer from './components/product/creation/ProductCreationContainer';
 
 const AppContainer: React.FC = () => {
 	return (
@@ -108,14 +107,6 @@ const App: React.FC = () => {
 							<WithStoreHeader>
 								<StoreContainer />
 							</WithStoreHeader>
-						}
-					/>
-					<Route
-						path={'/item/new'}
-						element={
-							<div className={style.productCreationPage}>
-								<ProductCreationContainer />
-							</div>
 						}
 					/>
 					<Route path={'*'} element={<Navigate to={'/404'} />} />

@@ -35,12 +35,6 @@ export enum NetworksResponseCodes {
 	NETWORK_BUSY = StatusCodes.CONFLICT,
 }
 
-export enum ProductResponseCodes {
-	NOT_STORE_OWNER = StatusCodes.FORBIDDEN,
-	NOT_PRODUCT_OWNER = StatusCodes.FORBIDDEN,
-	PRODUCT_NOT_FOUND = StatusCodes.NOT_FOUND,
-}
-
 export const DEFAULT_ERROR_MESSAGE = 'Произошла ошибка. Попробуйте позже';
 
 const securityWorker = (): AxiosRequestConfig => {
