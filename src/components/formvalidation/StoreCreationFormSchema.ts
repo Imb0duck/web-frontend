@@ -41,7 +41,7 @@ const storeCreationSchema = z.object({
 		.string({ required_error: '*Заполните поле' })
 		.min(0)
 		.max(MAX_DESCRIPTION_LENGTH, '*Слишком длинное описание'),
-	networks: z.array(NetworksEnum).nonempty('Добавьте хотя бы одну соцсеть'),
+	networks: z.array(NetworksEnum).nonempty('*Добавьте хотя бы одну соцсеть'),
 	tg: tgSchema,
 	vk: vkSchema,
 });
