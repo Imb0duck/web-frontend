@@ -1,6 +1,7 @@
 services:
  web-frontend:
   build: .
+  container_name: frontend
   environment:
    - NODE_ENV=production
   networks:
