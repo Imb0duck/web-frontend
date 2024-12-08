@@ -39,6 +39,8 @@ export const useStoreCreationStorage = create<StoreCreationStorage>()((set, get)
 			if (axios.isAxiosError(e)) {
 				if (e.status === StoreResponseCodes.STORE_TITLE_BUSY) {
 					throw new Error('Название магазина занято');
+				} else if (e.status === StoreResponseCodes.NOT_SELLER) {
+					throw new Error('Вы не продавец');
 				}
 			}
 			throw new Error(DEFAULT_ERROR_MESSAGE);
