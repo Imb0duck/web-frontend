@@ -91,7 +91,7 @@ $lilian: #efcefa;
 		}
 	}
 
-	.input {
+	%input {
 		background-color: white;
 		border-radius: 15px;
 		border-width: 0;
@@ -107,6 +107,26 @@ $lilian: #efcefa;
 
 		&:focus {
 			outline: none;
+		}
+	}
+
+	.input {
+		@extend %input;
+	}
+
+	.noSpinner {
+		@extend %input;
+
+		/* Chrome, Safari, Edge, Opera */
+		&::-webkit-outer-spin-button,
+		&::-webkit-inner-spin-button {
+			appearance: none;
+			margin: 0;
+		}
+
+		/* Firefox */
+		&[type='number'] {
+			appearance: textfield;
 		}
 	}
 

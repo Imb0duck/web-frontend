@@ -13,7 +13,8 @@ const ACTIVITY_TIME_WAIT_ERROR_MSG = `*Введите значение
 										от ${MIN_ACTIVITY_TIME_WAIT} 
 										до ${MAX_ACTIVITY_TIME_WAIT} часов`;
 
-const MIN_PER_ACTIVITY_POINTS = 0.1;
+const VK_MIN_PER_ACTIVITY_POINTS = 0.1;
+const TG_MIN_PER_ACTIVITY_POINTS = 1;
 
 export const firstNameZod = z
 	.string({ required_error: '*Заполните поле' })
@@ -60,6 +61,10 @@ export const activityTimeWaitZod = z.coerce
 	.min(MIN_ACTIVITY_TIME_WAIT, ACTIVITY_TIME_WAIT_ERROR_MSG)
 	.max(MAX_ACTIVITY_TIME_WAIT, ACTIVITY_TIME_WAIT_ERROR_MSG);
 
-export const activityPointsZod = z.coerce
+export const vkActivityPointsZod = z.coerce
 	.number({ required_error: '*Заполните поле' })
-	.min(MIN_PER_ACTIVITY_POINTS, `*Введите значение от ${MIN_PER_ACTIVITY_POINTS}`);
+	.min(VK_MIN_PER_ACTIVITY_POINTS, `*Введите значение от ${VK_MIN_PER_ACTIVITY_POINTS}`);
+
+export const tgActivityPointsZod = z.coerce
+	.number({ required_error: '*Заполните поле' })
+	.min(TG_MIN_PER_ACTIVITY_POINTS, `*Введите значение от ${TG_MIN_PER_ACTIVITY_POINTS}`);
