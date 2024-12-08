@@ -9,7 +9,7 @@ import { useVkStorage } from '../../../zustand/VkStorage';
 
 const StoreCreationContainer: React.FC = () => {
 	const { userData, setUserData } = useUserStorage();
-	const { creationStoreId, setLogo, createStore } = useStoreCreationStorage();
+	const { creationStoreId, setLogo, createStore, uploadStoreLogo } = useStoreCreationStorage();
 	const { createTgChannelActivity } = useTgStorage();
 	const { createVkGroupActivity } = useVkStorage();
 	const navigator = useNavigate();
@@ -36,6 +36,7 @@ const StoreCreationContainer: React.FC = () => {
 			createStore={createStore}
 			createTgChannelActivity={createTgChannelActivity}
 			createVkGroupActivity={createVkGroupActivity}
+			uploadStoreLogo={uploadStoreLogo}
 			onCancel={handleCancel}
 		/>
 	);

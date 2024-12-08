@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { activityPointsZod, activityTimeWaitZod } from './ZodTypes';
+import { activityTimeWaitZod, tgActivityPointsZod, vkActivityPointsZod } from './ZodTypes';
 
 const MIN_TITLE_LENGTH = 2;
 const MAX_TITLE_LENGTH = 32;
@@ -13,19 +13,26 @@ export enum Networks {
 export const NetworksEnum = z.nativeEnum(Networks);
 
 export const tgSchema = z.object({
-	tgChatId: z.number({ required_error: '*Заполните поле', invalid_type_error: '*Введите число' }),
+	tgChatId: z.coerce.number({
+		required_error: '*Заполните поле',
+		invalid_type_error: '*Введите число',
+	}),
+	tgChannelId: z.coerce.number({
+		required_error: '*Заполните поле',
+		invalid_type_error: '*Введите число',
+	}),
 	commentTimeWait: activityTimeWaitZod,
-	perCommentPoints: activityPointsZod,
+	perCommentPoints: tgActivityPointsZod,
 	boostTimeWait: activityTimeWaitZod,
-	perBoostPoints: activityPointsZod,
+	perBoostPoints: tgActivityPointsZod,
 });
 
 export const vkSchema = z.object({
 	vkToken: z.string({ required_error: '*Заполните поле' }),
 	commentTimeWait: activityTimeWaitZod,
-	perCommentPoints: activityPointsZod,
+	perCommentPoints: vkActivityPointsZod,
 	likeTimeWait: activityTimeWaitZod,
-	perLikePoints: activityPointsZod,
+	perLikePoints: vkActivityPointsZod,
 });
 
 const storeCreationSchema = z.object({
@@ -41,9 +48,6 @@ const storeCreationSchema = z.object({
 		.string({ required_error: '*Заполните поле' })
 		.min(0)
 		.max(MAX_DESCRIPTION_LENGTH, '*Слишком длинное описание'),
-	networks: z.array(NetworksEnum).nonempty('*Добавьте хотя бы одну соцсеть'),
-	tg: tgSchema,
-	vk: vkSchema,
 });
 
 export default storeCreationSchema;

@@ -7,7 +7,6 @@ import { z } from 'zod';
 import storeCreationSchema from '../../formvalidation/StoreCreationFormSchema';
 import storeCreationFormSchema, {
 	Networks,
-	NetworksEnum,
 	tgSchema,
 	vkSchema,
 } from '../../formvalidation/StoreCreationFormSchema';
@@ -17,6 +16,8 @@ import { Tip } from '../../assets/tip/Tip';
 import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
 
+const VK_ACTIVITY_STEP = 0.1;
+
 export type StoreCreationFormValues = z.infer<typeof storeCreationSchema>;
 
 type TgFormValues = z.infer<typeof tgSchema>;
@@ -24,13 +25,11 @@ type VkFormValues = z.infer<typeof vkSchema>;
 
 type StoreCreationPropsType = {
 	creationStoreId: string | null;
-	setLogo: (logo: File) => Promise<unknown>;
-	createStore: (
-		title: string,
-		description: string,
-	) => Promise<{ creationStoreId: string | null; error: string | null }>;
-	createTgChannelActivity: (storeId: string, data: TgFormValues) => Promise<string | null>;
-	createVkGroupActivity: (storeId: string, data: VkFormValues) => Promise<string | null>;
+	setLogo: (logo: File) => Promise<void>;
+	createStore: (title: string, description: string) => Promise<string | null>;
+	createTgChannelActivity: (storeId: string, data: TgFormValues) => Promise<void>;
+	createVkGroupActivity: (storeId: string, data: VkFormValues) => Promise<void>;
+	uploadStoreLogo: () => Promise<void>;
 	onCancel: () => void;
 };
 
@@ -40,6 +39,7 @@ const StoreCreation: React.FC<StoreCreationPropsType> = ({
 	createStore,
 	createTgChannelActivity,
 	createVkGroupActivity,
+	uploadStoreLogo,
 	onCancel,
 }) => {
 	return (
@@ -52,6 +52,7 @@ const StoreCreation: React.FC<StoreCreationPropsType> = ({
 				createStore={createStore}
 				createTgChannelActivity={createTgChannelActivity}
 				createVkGroupActivity={createVkGroupActivity}
+				uploadStoreLogo={uploadStoreLogo}
 				onCancel={onCancel}
 			/>
 		</div>
@@ -64,47 +65,28 @@ const StoreCreationFrom: React.FC<StoreCreationPropsType> = ({
 	createStore,
 	createTgChannelActivity,
 	createVkGroupActivity,
+	uploadStoreLogo,
 	onCancel,
 }) => {
+	const [networks, setNetworks] = useState<Networks[]>([]);
 	const [isFetching, setIsFetching] = useState(false);
 	const navigator = useNavigate();
 
 	const formikRef: MutableRefObject<FormikProps<StoreCreationFormValues> | null> =
 		useRef<FormikProps<StoreCreationFormValues> | null>(null);
 
-	const tgDefaultValues = useMemo(
-		() => ({
-			network: Networks.tg,
-			tgChatId: -1,
-			commentTimeWait: 1,
-			perCommentPoints: 0.1,
-			boostTimeWait: 1,
-			perBoostPoints: 0.1,
-		}),
-		[],
-	);
+	const tgFormikRef: MutableRefObject<FormikProps<TgFormValues> | null> =
+		useRef<FormikProps<TgFormValues> | null>(null);
 
-	const vkDefaultValues = useMemo(
-		() => ({
-			network: Networks.vk,
-			vkToken: '',
-			commentTimeWait: 1,
-			perCommentPoints: 0.1,
-			likeTimeWait: 1,
-			perLikePoints: 0.1,
-		}),
-		[],
-	);
+	const vkFormikRef: MutableRefObject<FormikProps<VkFormValues> | null> =
+		useRef<FormikProps<VkFormValues> | null>(null);
 
 	const defaultValues = useMemo(
 		() => ({
 			title: '',
 			description: '',
-			networks: [] as Networks[],
-			tg: tgDefaultValues,
-			vk: vkDefaultValues,
 		}),
-		[tgDefaultValues, vkDefaultValues],
+		[],
 	);
 
 	const renderTextInput = (name: keyof StoreCreationFormValues, placeholder: string) => {
@@ -130,54 +112,96 @@ const StoreCreationFrom: React.FC<StoreCreationPropsType> = ({
 		);
 	};
 
-	const handleNetworkChange = async (network: z.infer<typeof NetworksEnum>) => {
-		const f = formikRef.current;
-		if (!f) {
-			throw new Error('Formik ref is not defined');
-		}
-		const values = formikRef.current?.values;
-		const prev = values?.networks.includes(network);
-		if (prev) {
-			await f.setFieldValue(
-				'networks',
-				values?.networks.filter((n) => n !== network),
-			);
-		} else {
-			await f.setFieldValue('networks', values?.networks.concat(network));
-		}
-		await f.setFieldValue(network, network === Networks.tg ? tgDefaultValues : vkDefaultValues);
+	const handleNetworkChange = (network: Networks) => {
+		setNetworks((prevState) => {
+			if (prevState.includes(network)) {
+				return prevState.filter((n) => n !== network);
+			}
+			return [...prevState, network];
+		});
 	};
 
 	return (
 		<Formik
-			// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-			// @ts-ignore
 			innerRef={(f) => (formikRef.current = f)}
 			initialValues={defaultValues}
 			onSubmit={async (values) => {
+				if (networks.length === 0) {
+					toast.error('Добавьте хотя бы одну социальную сеть');
+					return;
+				}
+
+				// show errors on forms if they weren't touched
+				tgFormikRef.current?.handleSubmit();
+				vkFormikRef.current?.handleSubmit();
+
+				// check is tgForm has errors.
+				if (
+					networks.includes(Networks.tg) &&
+					Object.keys((await tgFormikRef.current?.validateForm()) ?? {}).length !== 0
+				) {
+					return;
+				}
+
+				if (
+					networks.includes(Networks.vk) &&
+					Object.keys((await vkFormikRef.current?.validateForm()) ?? {}).length !== 0
+				) {
+					return;
+				}
+
 				setIsFetching(true);
-				let error: string | null = null;
+
 				if (!creationStoreId) {
-					const data = await createStore(values.title, values.description);
-					creationStoreId = data.creationStoreId;
-					error = data.error;
+					try {
+						creationStoreId = await createStore(values.title, values.description);
+					} catch (error) {
+						if (error instanceof Error) {
+							toast.error(error.message);
+						}
+						setIsFetching(false);
+						return;
+					}
 				}
 				if (creationStoreId) {
-					if (values.networks.includes(Networks.tg) && !error) {
-						error = await createTgChannelActivity(creationStoreId, values.tg);
-						error = error ? 'Tg: ' + error : null;
+					if (networks.includes(Networks.tg) && tgFormikRef.current?.values) {
+						try {
+							await createTgChannelActivity(
+								creationStoreId,
+								tgFormikRef.current?.values,
+							);
+							tgFormikRef.current?.resetForm();
+						} catch (error) {
+							if (error instanceof Error) {
+								toast.error(`TG: ${error.message}`);
+							}
+							setIsFetching(false);
+							return;
+						}
 					}
-					if (values.networks.includes(Networks.vk) && !error) {
-						error = await createVkGroupActivity(creationStoreId, values.vk);
-						error = error ? 'ВК: ' + error : null;
+					if (networks.includes(Networks.vk) && vkFormikRef.current?.values) {
+						try {
+							await createVkGroupActivity(
+								creationStoreId,
+								vkFormikRef.current?.values,
+							);
+							vkFormikRef.current?.resetForm();
+						} catch (error) {
+							if (error instanceof Error) {
+								toast.error(`VK: ${error.message}`);
+							}
+							setIsFetching(false);
+							return;
+						}
 					}
+					uploadStoreLogo().catch((error) => {
+						if (error instanceof Error) {
+							toast.error(error.message);
+						}
+					});
 				}
-				if (error) {
-					toast.error(error);
-					setIsFetching(false);
-				} else {
-					navigator(`/stores/${creationStoreId}/short`);
-				}
+				setIsFetching(false);
+				navigator(`/store/${creationStoreId}`);
 			}}
 			validationSchema={toFormikValidationSchema(storeCreationFormSchema)}
 		>
@@ -207,44 +231,30 @@ const StoreCreationFrom: React.FC<StoreCreationPropsType> = ({
 							</div>
 							<div className={style.checkboxBox}>
 								<label className={style.checkbox}>
-									<Field
-										name="networks"
-										component={() => (
-											<input
-												type="checkbox"
-												checked={formikRef.current?.values.networks.includes(
-													Networks.tg,
-												)}
-												onChange={() => handleNetworkChange(Networks.tg)}
-											/>
-										)}
+									<input
+										type="checkbox"
+										checked={networks.includes(Networks.tg)}
+										onChange={() => handleNetworkChange(Networks.tg)}
 									/>
 									<h3>Telegram</h3>
 								</label>
 							</div>
-							{formikRef.current?.values.networks.find(
-								(network) => network === Networks.tg,
-							) && <TgForm formikRef={formikRef} />}
+							{networks.find((network) => network === Networks.tg) && (
+								<TgForm formikRef={tgFormikRef} />
+							)}
 							<div className={style.checkboxBox}>
 								<label className={style.checkbox}>
-									<Field
-										name="networks"
-										component={() => (
-											<input
-												type="checkbox"
-												checked={formikRef.current?.values.networks.includes(
-													Networks.vk,
-												)}
-												onChange={() => handleNetworkChange(Networks.vk)}
-											/>
-										)}
+									<input
+										type="checkbox"
+										checked={networks.includes(Networks.vk)}
+										onChange={() => handleNetworkChange(Networks.vk)}
 									/>
 									<h3>Вконтакте</h3>
 								</label>
 							</div>
-							{formikRef.current?.values.networks.find(
-								(network) => network === Networks.vk,
-							) && <VkForm formikRef={formikRef} />}
+							{networks.find((network) => network === Networks.vk) && (
+								<VkForm formikRef={vkFormikRef} />
+							)}
 						</div>
 					</div>
 
@@ -263,20 +273,36 @@ const StoreCreationFrom: React.FC<StoreCreationPropsType> = ({
 	);
 };
 
-type NetworksPropsType = {
-	formikRef: MutableRefObject<FormikProps<StoreCreationFormValues> | null>;
+type TgFormPropsType = {
+	formikRef: MutableRefObject<FormikProps<TgFormValues> | null>;
 };
 
-const TgForm: React.FC<NetworksPropsType> = ({ formikRef }) => {
-	const renderTextInput = (name: keyof TgFormValues, placeholder: string) => {
+type VkFormPropsType = {
+	formikRef: MutableRefObject<FormikProps<VkFormValues> | null>;
+};
+
+const TgForm: React.FC<TgFormPropsType> = ({ formikRef }) => {
+	const tgDefaultValues = useMemo(
+		() => ({
+			tgChatId: '' as unknown as number,
+			tgChannelId: '' as unknown as number,
+			commentTimeWait: 1,
+			perCommentPoints: 1,
+			boostTimeWait: 1,
+			perBoostPoints: 1,
+		}),
+		[],
+	);
+
+	const renderNumericAsTextInput = (name: keyof TgFormValues, placeholder: string) => {
 		return (
 			<div className={style.inputBox}>
-				<ErrorMessage name={`tg.${name}`} component="div" className={style.error} />
+				<ErrorMessage name={name} component="div" className={style.error} />
 				<Field
-					name={`tg.${name}`}
-					type="text"
+					name={name}
+					type="number"
 					placeholder={placeholder}
-					className={style.input}
+					className={style.noSpinner}
 				/>
 			</div>
 		);
@@ -289,19 +315,19 @@ const TgForm: React.FC<NetworksPropsType> = ({ formikRef }) => {
 	) => {
 		return (
 			<div className={style.smallInputBox}>
-				<ErrorMessage name={`tg.${name}`} component="div" className={style.error} />
+				<ErrorMessage name={name} component="div" className={style.error} />
 				<label>
 					<span>{label}</span>
-					<Field name={`tg.${name}`} type="text" className={style.input} />
+					<Field name={name} type="number" className={style.input} />
 					{typeof metrics === 'string'
 						? metrics
 						: (() => {
-							const item = formikRef.current?.values.tg;
+							const item = formikRef.current?.values[name];
 							if (!item) {
 								return;
 							}
 							return getNoun(
-									item[name] as number,
+									item as number,
 									metrics.one,
 									metrics.few,
 									metrics.others,
@@ -313,45 +339,71 @@ const TgForm: React.FC<NetworksPropsType> = ({ formikRef }) => {
 	};
 
 	return (
-		<div className={style.subform}>
-			<div className={style.inputWithTip}>
-				{renderTextInput('tgChatId', 'ID чата')}
-				<Tip>
-					<a
-						target="_blank"
-						href="https://docs.leadconverter.su/faq/populyarnye-voprosy/telegram/kak-uznat-id-telegram-gruppy-chata"
-					>
-						Инструкция
-					</a>
-				</Tip>
-			</div>
-			{renderNumericInput('perCommentPoints', 'Стоимость комментария:', 'FanfCoin')}
-			{renderNumericInput('commentTimeWait', 'Время ожидания комментария:', {
-				one: 'час',
-				few: 'часа',
-				others: 'часов',
-			})}
-			{renderNumericInput('perBoostPoints', 'Стоимость буста:', 'FanfCoin')}
-			{renderNumericInput('boostTimeWait', 'Время ожидания буста:', {
-				one: 'час',
-				few: 'часа',
-				others: 'часов',
-			})}
-		</div>
+		<Formik
+			innerRef={formikRef}
+			initialValues={tgDefaultValues}
+			onSubmit={() => undefined}
+			validationSchema={toFormikValidationSchema(tgSchema)}
+		>
+			{() => (
+				<div className={style.subform}>
+					<div className={style.inputWithTip}>
+						{renderNumericAsTextInput('tgChannelId', 'ID канала')}
+						<Tip>
+							<a
+								target="_blank"
+								href="https://docs.leadconverter.su/faq/populyarnye-voprosy/telegram/kak-uznat-id-telegram-kanala"
+							>
+								Инструкция
+							</a>
+						</Tip>
+					</div>
+					<div className={style.inputWithTip}>
+						{renderNumericAsTextInput('tgChatId', 'ID чата')}
+						<Tip>
+							<a
+								target="_blank"
+								href="https://docs.leadconverter.su/faq/populyarnye-voprosy/telegram/kak-uznat-id-telegram-gruppy-chata"
+							>
+								Инструкция
+							</a>
+						</Tip>
+					</div>
+					{renderNumericInput('perCommentPoints', 'Стоимость комментария:', 'FanfCoin')}
+					{renderNumericInput('commentTimeWait', 'Время ожидания комментария:', {
+						one: 'час',
+						few: 'часа',
+						others: 'часов',
+					})}
+					{renderNumericInput('perBoostPoints', 'Стоимость буста:', 'FanfCoin')}
+					{renderNumericInput('boostTimeWait', 'Время ожидания буста:', {
+						one: 'час',
+						few: 'часа',
+						others: 'часов',
+					})}
+				</div>
+			)}
+		</Formik>
 	);
 };
 
-const VkForm: React.FC<NetworksPropsType> = ({ formikRef }) => {
+const VkForm: React.FC<VkFormPropsType> = ({ formikRef }) => {
+	const vkDefaultValues = useMemo(
+		() => ({
+			vkToken: '',
+			commentTimeWait: 1,
+			perCommentPoints: 0.1,
+			likeTimeWait: 1,
+			perLikePoints: 0.1,
+		}),
+		[],
+	);
+
 	const renderTextInput = (name: keyof VkFormValues, placeholder: string) => {
 		return (
 			<div className={style.inputBox}>
-				<ErrorMessage name={`vk.${name}`} component="div" className={style.error} />
-				<Field
-					name={`vk.${name}`}
-					type="text"
-					placeholder={placeholder}
-					className={style.input}
-				/>
+				<ErrorMessage name={name} component="div" className={style.error} />
+				<Field name={name} type="text" placeholder={placeholder} className={style.input} />
 			</div>
 		);
 	};
@@ -360,22 +412,23 @@ const VkForm: React.FC<NetworksPropsType> = ({ formikRef }) => {
 		name: keyof VkFormValues,
 		label: string,
 		metrics: string | { one: string; few: string; others: string },
+		step?: number,
 	) => {
 		return (
 			<div className={style.smallInputBox}>
-				<ErrorMessage name={`vk.${name}`} component="div" className={style.error} />
+				<ErrorMessage name={name} component="div" className={style.error} />
 				<label>
 					<span>{label}</span>
-					<Field name={`vk.${name}`} type="text" className={style.input} />
+					<Field name={name} type="number" step={step} className={style.input} />
 					{typeof metrics === 'string'
 						? metrics
 						: (() => {
-							const item = formikRef.current?.values.vk;
+							const item = formikRef.current?.values[name];
 							if (!item) {
 								return;
 							}
 							return getNoun(
-									item[name] as number,
+									item as number,
 									metrics.one,
 									metrics.few,
 									metrics.others,
@@ -387,28 +440,47 @@ const VkForm: React.FC<NetworksPropsType> = ({ formikRef }) => {
 	};
 
 	return (
-		<div className={style.subform}>
-			<div className={style.inputWithTip}>
-				{renderTextInput('vkToken', 'Токен')}
-				<Tip>
-					Откройте раздел «Управление сообществом» («Управление страницей», если у Вас
-					публичная страница), выберите вкладку «Работа с API» и нажмите «Создать ключ
-					доступа».
-				</Tip>
-			</div>
-			{renderNumericInput('perLikePoints', 'Стоимость лайка:', 'FanfCoin')}
-			{renderNumericInput('likeTimeWait', 'Время ожидания лайка:', {
-				one: 'час',
-				few: 'часа',
-				others: 'часов',
-			})}
-			{renderNumericInput('perCommentPoints', 'Стоимость комментария:', 'FanfCoin')}
-			{renderNumericInput('commentTimeWait', 'Время ожидания комментария:', {
-				one: 'час',
-				few: 'часа',
-				others: 'часов',
-			})}
-		</div>
+		<Formik
+			innerRef={formikRef}
+			initialValues={vkDefaultValues}
+			onSubmit={() => undefined}
+			validationSchema={toFormikValidationSchema(vkSchema)}
+		>
+			{() => (
+				<div className={style.subform}>
+					<div className={style.inputWithTip}>
+						{renderTextInput('vkToken', 'Токен')}
+						<Tip>
+							Откройте раздел «Управление сообществом» («Управление страницей», если у
+							Вас публичная страница), выберите вкладку «Работа с API» и нажмите
+							«Создать ключ доступа».
+						</Tip>
+					</div>
+					{renderNumericInput(
+						'perLikePoints',
+						'Стоимость лайка:',
+						'FanfCoin',
+						VK_ACTIVITY_STEP,
+					)}
+					{renderNumericInput('likeTimeWait', 'Время ожидания лайка:', {
+						one: 'час',
+						few: 'часа',
+						others: 'часов',
+					})}
+					{renderNumericInput(
+						'perCommentPoints',
+						'Стоимость комментария:',
+						'FanfCoin',
+						VK_ACTIVITY_STEP,
+					)}
+					{renderNumericInput('commentTimeWait', 'Время ожидания комментария:', {
+						one: 'час',
+						few: 'часа',
+						others: 'часов',
+					})}
+				</div>
+			)}
+		</Formik>
 	);
 };
 

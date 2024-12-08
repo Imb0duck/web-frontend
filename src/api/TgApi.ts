@@ -12,21 +12,27 @@
 export interface ChatDto {
 	/**
 	 * Store ID from Store service.
-	 * @format uuid
-	 * @example "b9528e56-0440-4251-838d-421d0d664a0f"
+	 * @minLength 24
+	 * @maxLength 24
+	 * @example "123456789012345678901234"
 	 */
 	storeId: string;
 	/**
-	 * The Telegram chat ID of the blogger
+	 * The Telegram chat ID (supergroup) of the blogger
 	 * @format int64
-	 * @min 1
 	 * @example 123456789
 	 */
 	tgChatId: number;
 	/**
+	 * The Telegram channel ID of the blogger
+	 * @format int64
+	 * @example 1233455543
+	 */
+	tgChannelId: number;
+	/**
 	 * The waiting time before comments are credited (in hours, must be between 1 and 168).
 	 * @format int32
-	 * @min 1
+	 * @min 0
 	 * @max 168
 	 * @example 2
 	 */
@@ -41,7 +47,7 @@ export interface ChatDto {
 	/**
 	 * The waiting time before boosts are credited (in hours, must be between 1 and 168)
 	 * @format int32
-	 * @min 1
+	 * @min 0
 	 * @max 168
 	 * @example 1
 	 */
@@ -56,6 +62,7 @@ export interface ChatDto {
 }
 
 export interface DetailResponse {
+	/** @example "detailed explain of result" */
 	detail?: string;
 }
 
@@ -63,10 +70,78 @@ export interface ActivitySubscriptionBody {
 	/**
 	 * Telegram user ID of the subscriber
 	 * @format int32
-	 * @min 1
 	 * @example 987654321
 	 */
 	tgUserId?: number;
+}
+
+export interface ChatDtoNullable {
+	/**
+	 * Store ID from Store service.
+	 * @minLength 24
+	 * @maxLength 24
+	 * @example "123456789012345678901234"
+	 */
+	storeId: string;
+	/**
+	 * The Telegram chat ID (supergroup) of the blogger
+	 * @format int64
+	 * @example 123456789
+	 */
+	tgChatId: number;
+	/**
+	 * The Telegram channel ID of the blogger
+	 * @format int64
+	 * @example 1233455543
+	 */
+	tgChannelId: number;
+	/**
+	 * The waiting time before comments are credited (in hours, must be between 1 and 168).
+	 * @format int32
+	 * @min 0
+	 * @max 168
+	 * @example 2
+	 */
+	commentTimeWait: number;
+	/**
+	 * FanfCoin awarded per comment (must be greater than 0)
+	 * @format int32
+	 * @min 1
+	 * @example 2
+	 */
+	perCommentPoints: number;
+	/**
+	 * The waiting time before boosts are credited (in hours, must be between 1 and 168)
+	 * @format int32
+	 * @min 0
+	 * @max 168
+	 * @example 1
+	 */
+	boostTimeWait: number;
+	/**
+	 * FanfCoin awarded per boost (must be greater than 0)
+	 * @format int32
+	 * @min 1
+	 * @example 100
+	 */
+	perBoostPoints: number;
+}
+
+export interface ResponseStoreExchangeRate {
+	/**
+	 * FanfCoin awarded per comment (must be greater than 0)
+	 * @format int32
+	 * @min 1
+	 * @example 2
+	 */
+	perCommentPoints: number;
+	/**
+	 * FanfCoin awarded per boost (must be greater than 0)
+	 * @format int32
+	 * @min 1
+	 * @example 100
+	 */
+	perBoostPoints: number;
 }
 
 import type {
@@ -240,19 +315,19 @@ export class TgApi<SecurityDataType extends unknown> {
 		this.http = http;
 	}
 
-	activity = {
+	tg = {
 		/**
 		 * @description Creates a store for a blogger with settings for awarding FanfCoin for comments and boosts
 		 *
 		 * @tags activity-controller
-		 * @name createTgChannelActivity
+		 * @name CreateChannelActivity
 		 * @summary Create TG channel activity collection for a store
-		 * @request POST:/activity
+		 * @request POST:/tg/activity
 		 * @secure
 		 */
-		createTgChannelActivity: (data: ChatDto, params: RequestParams = {}) =>
+		createChannelActivity: (data: ChatDto, params: RequestParams = {}) =>
 			this.http.request<DetailResponse, DetailResponse>({
-				path: `/activity`,
+				path: `/tg/activity`,
 				method: 'POST',
 				body: data,
 				secure: true,
@@ -262,23 +337,26 @@ export class TgApi<SecurityDataType extends unknown> {
 			}),
 
 		/**
-		 * @description Stops tracking activity for the specified store.
+		 * @description Stops tracking activity for the specified store
 		 *
 		 * @tags activity-controller
 		 * @name DeleteChannelActivity
 		 * @summary Stop TG channel activity tracking in store
-		 * @request DELETE:/activity
+		 * @request DELETE:/tg/activity
 		 * @secure
 		 */
 		deleteChannelActivity: (
 			query: {
-				/** @format uuid */
+				/**
+				 * @minLength 24
+				 * @maxLength 24
+				 */
 				storeId: string;
 			},
 			params: RequestParams = {},
 		) =>
 			this.http.request<DetailResponse, DetailResponse>({
-				path: `/activity`,
+				path: `/tg/activity`,
 				method: 'DELETE',
 				query: query,
 				secure: true,
@@ -292,12 +370,12 @@ export class TgApi<SecurityDataType extends unknown> {
 		 * @tags activity-controller
 		 * @name PatchChannelActivity
 		 * @summary Update TG channel activity collection settings
-		 * @request PATCH:/activity
+		 * @request PATCH:/tg/activity
 		 * @secure
 		 */
-		patchChannelActivity: (data: ChatDto, params: RequestParams = {}) =>
+		patchChannelActivity: (data: ChatDtoNullable, params: RequestParams = {}) =>
 			this.http.request<DetailResponse, DetailResponse>({
-				path: `/activity`,
+				path: `/tg/activity`,
 				method: 'PATCH',
 				body: data,
 				secure: true,
@@ -307,17 +385,17 @@ export class TgApi<SecurityDataType extends unknown> {
 			}),
 
 		/**
-		 * @description Allows a user to unsubscribe from activity updates for a specific store.
+		 * @description Allows a user to unsubscribe from activity updates for a specific store
 		 *
 		 * @tags activity-controller
 		 * @name DeleteChannelSubscription
 		 * @summary Unsubscribe from TG channel activity updates
-		 * @request POST:/activity/{storeId}/unsubscribe
+		 * @request POST:/tg/activity/{storeId}/unsubscribe
 		 * @secure
 		 */
 		deleteChannelSubscription: (storeId: string, params: RequestParams = {}) =>
 			this.http.request<DetailResponse, DetailResponse>({
-				path: `/activity/${storeId}/unsubscribe`,
+				path: `/tg/activity/${storeId}/unsubscribe`,
 				method: 'POST',
 				secure: true,
 				format: 'json',
@@ -325,12 +403,12 @@ export class TgApi<SecurityDataType extends unknown> {
 			}),
 
 		/**
-		 * @description Allows a user to subscribe to activity updates for a specific store.
+		 * @description Allows a user to subscribe to activity updates for a specific store
 		 *
 		 * @tags activity-controller
 		 * @name AddChannelSubscription
 		 * @summary Subscribe to TG channel activity updates
-		 * @request POST:/activity/{storeId}/subscribe
+		 * @request POST:/tg/activity/{storeId}/subscribe
 		 * @secure
 		 */
 		addChannelSubscription: (
@@ -339,11 +417,29 @@ export class TgApi<SecurityDataType extends unknown> {
 			params: RequestParams = {},
 		) =>
 			this.http.request<DetailResponse, DetailResponse>({
-				path: `/activity/${storeId}/subscribe`,
+				path: `/tg/activity/${storeId}/subscribe`,
 				method: 'POST',
 				body: data,
 				secure: true,
 				type: ContentType.Json,
+				format: 'json',
+				...params,
+			}),
+
+		/**
+		 * @description Retrieves info about specific store that present in data base
+		 *
+		 * @tags activity-controller
+		 * @name GetStoreExchangeRates
+		 * @summary Get Info about exchange rates on specific store
+		 * @request GET:/tg/activity/{storeId}
+		 * @secure
+		 */
+		getStoreExchangeRates: (storeId: string, params: RequestParams = {}) =>
+			this.http.request<ResponseStoreExchangeRate, DetailResponse>({
+				path: `/tg/activity/${storeId}`,
+				method: 'GET',
+				secure: true,
 				format: 'json',
 				...params,
 			}),
@@ -354,12 +450,12 @@ export class TgApi<SecurityDataType extends unknown> {
 		 * @tags activity-controller
 		 * @name GetSubscriptions
 		 * @summary Get list of TG channel subscriptions
-		 * @request GET:/activity/subscriptions
+		 * @request GET:/tg/activity/subscriptions
 		 * @secure
 		 */
 		getSubscriptions: (params: RequestParams = {}) =>
 			this.http.request<ChatDto[], DetailResponse>({
-				path: `/activity/subscriptions`,
+				path: `/tg/activity/subscriptions`,
 				method: 'GET',
 				secure: true,
 				format: 'json',

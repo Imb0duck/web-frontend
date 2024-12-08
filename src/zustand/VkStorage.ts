@@ -5,10 +5,7 @@ import { DEFAULT_ERROR_MESSAGE, NetworksResponseCodes, vkApi } from '../api/API'
 import axios from 'axios';
 
 interface VkStorage {
-	createVkGroupActivity: (
-		storeId: string,
-		data: z.infer<typeof vkSchema>,
-	) => Promise<string | null>;
+	createVkGroupActivity: (storeId: string, data: z.infer<typeof vkSchema>) => Promise<void>;
 }
 
 export const useVkStorage = create<VkStorage>(() => ({
@@ -18,16 +15,15 @@ export const useVkStorage = create<VkStorage>(() => ({
 		} catch (e) {
 			if (axios.isAxiosError(e)) {
 				if (e.status === NetworksResponseCodes.NOT_STORE_OWNER) {
-					return 'Вы не владелец магазина';
+					throw new Error('Вы не владелец магазина');
 				}
 				if (e.status === NetworksResponseCodes.NETWORK_BUSY) {
 					// считаем что нет ошибки, если соцсеть уже имеется,
 					// чтобы дальше мог продолжаться процесс регистрации магазина.
-					return null;
+					return;
 				}
 			}
-			return DEFAULT_ERROR_MESSAGE;
+			throw new Error(DEFAULT_ERROR_MESSAGE);
 		}
-		return null;
 	},
 }));
