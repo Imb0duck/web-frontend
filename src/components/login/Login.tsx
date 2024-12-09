@@ -11,47 +11,52 @@ type FormValues = z.infer<typeof loginSchema>;
 
 type LoginFormPropsType = {
 	loginUser: (email: string, password: string) => Promise<void>;
-	registerRedirectLink: string;
 	onSuccessLogin: () => void;
 };
 
-type LoginPropsType = LoginFormPropsType;
+type LoginPropsType = {
+	registerRedirectLink: string;
+	resetPasswordRedirectLink: string;
+} & LoginFormPropsType;
 
-const Login: React.FC<LoginPropsType> = ({ loginUser, registerRedirectLink, onSuccessLogin }) => {
+const Login: React.FC<LoginPropsType> = ({
+	loginUser,
+	registerRedirectLink,
+	onSuccessLogin,
+	resetPasswordRedirectLink,
+}) => {
 	return (
 		<div className={style.wrapper}>
 			<Logo />
 			<h2>Вход</h2>
-			<LoginForm
-				loginUser={loginUser}
-				registerRedirectLink={registerRedirectLink}
-				onSuccessLogin={onSuccessLogin}
-			/>
+			<div className={style.formWrapper}>
+				<LoginForm loginUser={loginUser} onSuccessLogin={onSuccessLogin} />
+			</div>
+
+			<div className={style.registerBtn}>
+				<button>
+					<NavLink to={registerRedirectLink}>Зарегистрироваться</NavLink>
+				</button>
+			</div>
+
+			<div className={style.resetPassword}>
+				<NavLink to={resetPasswordRedirectLink}>Забыли пароль?</NavLink>
+			</div>
+			<footer />
 		</div>
 	);
 };
-const LoginForm: React.FC<LoginFormPropsType> = ({
-	loginUser,
-	registerRedirectLink,
-	onSuccessLogin,
-}) => {
+const LoginForm: React.FC<LoginFormPropsType> = ({ loginUser, onSuccessLogin }) => {
 	const [isFetching, setIsFetching] = useState(false);
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
 	const renderInput = useCallback((name: keyof FormValues, type: string, placeholder: string) => {
 		return (
 			<div className={style.inputBox}>
-				<div>
-					<ErrorMessage name={name} component="div" className={style.error} />
+				<div className={style.error}>
+					<ErrorMessage name={name} component="div" />
 				</div>
-				<div>
-					<Field
-						name={name}
-						type={type}
-						placeholder={placeholder}
-						className={style.input}
-					/>
-				</div>
+				<Field name={name} type={type} placeholder={placeholder} className={style.input} />
 			</div>
 		);
 	}, []);
@@ -82,26 +87,18 @@ const LoginForm: React.FC<LoginFormPropsType> = ({
 		>
 			{() => (
 				<Form>
-					{renderInput('email', 'email', 'E-mail')}
-					{renderInput('password', 'password', 'Пароль')}
-
-					<div className={style.serverMsg}>
-						{!errorMsg ? <></> : <div>{`*${errorMsg}`}</div>}
+					<div className={style.inputBlock}>
+						{renderInput('email', 'email', 'E-mail')}
+						{renderInput('password', 'password', 'Пароль')}
 					</div>
 
-					<div>
-						<button type={'submit'} disabled={isFetching} className={style.loginBtn}>
+					<div className={style.serverMsg}>{!errorMsg ? '' : `*${errorMsg}`}</div>
+
+					<div className={style.loginBtn}>
+						<button type={'submit'} disabled={isFetching}>
 							Войти
 						</button>
 					</div>
-
-					<div>
-						<NavLink to={registerRedirectLink}>
-							<button className={style.registerBtn}>Зарегистрироваться</button>
-						</NavLink>
-					</div>
-
-					<footer></footer>
 				</Form>
 			)}
 		</Formik>
