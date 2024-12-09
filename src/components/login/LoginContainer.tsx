@@ -19,6 +19,7 @@ const LoginContainer = () => {
 		<Login
 			loginUser={login}
 			registerRedirectLink={'/register'}
+			resetPasswordRedirectLink={'/password-reset'}
 			onSuccessLogin={onSuccessLogin}
 		/>
 	);

@@ -5,12 +5,15 @@ import {
 	AuthResponseCodes,
 	DEFAULT_ERROR_MESSAGE,
 	REFRESH_TOKEN,
+	userApi,
 } from '../api/API';
 import axios from 'axios';
 
 interface AuthStorage {
 	login: (login: string, password: string) => Promise<void>;
 	logout: () => Promise<void>;
+	passwordResetRequest: (email: string) => Promise<void>;
+	passwordResetConfirmation: (newPassword: string, code: string) => Promise<void>;
 }
 
 export const useAuthStorage = create<AuthStorage>()(() => ({
@@ -43,5 +46,22 @@ export const useAuthStorage = create<AuthStorage>()(() => ({
 		}
 		localStorage.removeItem(ACCESS_TOKEN);
 		localStorage.removeItem(REFRESH_TOKEN);
+	},
+	passwordResetRequest: async (email: string) => {
+		try {
+			await userApi.users.postSendResetPasswordEmailWithCode({ email });
+		} catch (ignored) {
+			throw new Error(DEFAULT_ERROR_MESSAGE);
+		}
+	},
+	passwordResetConfirmation: async (newPassword: string, code: string) => {
+		try {
+			await userApi.users.postResetPasswordCompletionWithCode(code, { newPassword });
+		} catch (e) {
+			if (axios.isAxiosError(e)) {
+				throw new Error('Данная ссылка не актуальна');
+			}
+			throw new Error(DEFAULT_ERROR_MESSAGE);
+		}
 	},
 }));

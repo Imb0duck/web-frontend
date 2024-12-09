@@ -20,7 +20,9 @@ import { useStoreStorage } from './zustand/StoreStorage';
 import Preloader from './components/assets/preloader/Preloader';
 import Modal from './components/assets/modal/Modal';
 import InvoiceCard from './components/store/cards/InvoiceCard';
-import ProductCreationContainer from './components/product/creation/ProductCreationContainer';
+import PasswordResetRequestContainer from './components/passwordreset/PasswordResetRequestContainer';
+import PasswordResetInstruction from './components/passwordreset/PasswordResetInstruction';
+import PasswordResetContainer from './components/passwordreset/PasswordResetContainer';
 
 const AppContainer: React.FC = () => {
 	return (
@@ -101,6 +103,12 @@ const App: React.FC = () => {
 							</div>
 						}
 					/>
+					<Route path={'/password-reset'} element={<PasswordResetRequestContainer />} />
+					<Route
+						path={'/password-reset/instruction'}
+						element={<PasswordResetInstruction />}
+					/>
+					<Route path={'/password-reset/:code'} element={<PasswordResetContainer />} />
 					<Route path={'/404'} element={<PageNotFound />} />
 					<Route
 						path={'/store/:storeId'}
@@ -108,14 +116,6 @@ const App: React.FC = () => {
 							<WithStoreHeader>
 								<StoreContainer />
 							</WithStoreHeader>
-						}
-					/>
-					<Route
-						path={'/item/new'}
-						element={
-							<div className={style.productCreationPage}>
-								<ProductCreationContainer />
-							</div>
 						}
 					/>
 					<Route path={'*'} element={<Navigate to={'/404'} />} />
