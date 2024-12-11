@@ -6,11 +6,18 @@ import { toast } from 'react-toastify';
 import style from './Store.module.scss';
 
 const StoreContainer: React.FC = () => {
-	const { stores, isLoading, error, fetchStores } = useHomeStorage();
+	const { filteredStores, isLoading, error, searchQuery, fetchStores, setSearchQuery } =
+		useHomeStorage();
 
 	useEffect(() => {
 		fetchStores();
 	}, [fetchStores]);
+
+	useEffect(() => {
+		if (!isLoading && searchQuery) {
+			setSearchQuery(searchQuery);
+		}
+	}, [isLoading, searchQuery, setSearchQuery]);
 
 	if (isLoading) {
 		return (
@@ -25,7 +32,7 @@ const StoreContainer: React.FC = () => {
 		return <></>;
 	}
 
-	return <Store stores={stores} />;
+	return <Store stores={filteredStores} />;
 };
 
 export default StoreContainer;

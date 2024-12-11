@@ -4,15 +4,21 @@ import type { StoreType } from '../components/home/store/Store';
 
 interface HomeStorage {
 	stores: StoreType[];
+	filteredStores: StoreType[];
 	isLoading: boolean;
 	error: string | null;
+	searchQuery: string;
 	fetchStores: () => Promise<void>;
+	setSearchQuery: (query: string) => void;
+	resetFilter: () => void;
 }
 
-export const useHomeStorage = create<HomeStorage>((set) => ({
+export const useHomeStorage = create<HomeStorage>((set, get) => ({
 	stores: [],
+	filteredStores: [],
 	isLoading: false,
 	error: null,
+	searchQuery: '',
 	fetchStores: async () => {
 		set({ isLoading: true, error: null });
 		try {
@@ -22,10 +28,18 @@ export const useHomeStorage = create<HomeStorage>((set) => ({
 				name: store.title,
 				logoUrl: store.logoUrl,
 			}));
-
-			set({ stores, isLoading: false });
+			set({ stores, filteredStores: stores, isLoading: false });
 		} catch (error) {
-			set({ error: 'Unable to load stores', isLoading: false });
+			set({ error: 'Невозможно загрузить магазины', isLoading: false });
 		}
+	},
+	setSearchQuery: (query: string) => {
+		const filteredStores = get().stores.filter((store) =>
+			store.name.toLowerCase().includes(query.toLowerCase()),
+		);
+		set({ searchQuery: query, filteredStores });
+	},
+	resetFilter: () => {
+		set({ searchQuery: '', filteredStores: get().stores });
 	},
 }));
