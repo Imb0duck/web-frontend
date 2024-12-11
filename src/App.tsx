@@ -23,7 +23,9 @@ import InvoiceCard from './components/store/cards/InvoiceCard';
 import PasswordResetRequestContainer from './components/passwordreset/PasswordResetRequestContainer';
 import PasswordResetInstruction from './components/passwordreset/PasswordResetInstruction';
 import PasswordResetContainer from './components/passwordreset/PasswordResetContainer';
-import ProductCreationContainer from './components/product/creation/ProductCreationContainer';
+import { useProductWithStoreLogoStorage } from './zustand/ProductWithStoreLogoStorage';
+import ProductContainer from './components/product/ProductContainer';
+import ProductPageHeaderContainer from './components/header/ProductPageHeaderContainer';
 
 const AppContainer: React.FC = () => {
 	return (
@@ -35,7 +37,7 @@ const AppContainer: React.FC = () => {
 
 const App: React.FC = () => {
 	return (
-		<div>
+		<>
 			<BrowserRouter
 				future={{
 					// eslint-disable-next-line @typescript-eslint/naming-convention
@@ -120,11 +122,11 @@ const App: React.FC = () => {
 						}
 					/>
 					<Route
-						path={'/item/new'}
+						path={'/item/:itemId'}
 						element={
-							<div className={style.productCreationPage}>
-								<ProductCreationContainer />
-							</div>
+							<WithProductPageHeader>
+								<ProductContainer />
+							</WithProductPageHeader>
 						}
 					/>
 					<Route path={'*'} element={<Navigate to={'/404'} />} />
@@ -143,7 +145,7 @@ const App: React.FC = () => {
 				pauseOnHover
 				theme="light"
 			/>
-		</div>
+		</>
 	);
 };
 
@@ -190,6 +192,42 @@ const WithStoreHeader: React.FC<WithStoreHeaderProps> = ({ children }) => {
 					invoiceValue={12000}
 				/>
 			</Modal>
+		</div>
+	);
+};
+
+type WithProductPageHeaderProps = {
+	children: React.ReactNode;
+};
+
+const WithProductPageHeader: React.FC<WithProductPageHeaderProps> = ({ children }) => {
+	const { itemId } = useParams<{ itemId: string }>();
+	const { loadLogo, logo, error } = useProductWithStoreLogoStorage();
+	const navigate = useNavigate();
+
+	useEffect(() => {
+		if (itemId) {
+			loadLogo(itemId);
+		}
+	}, [itemId, loadLogo]);
+
+	if (!logo) {
+		return (
+			<div className={style.loading}>
+				<Preloader />
+			</div>
+		);
+	}
+
+	if (error) {
+		navigate('/404');
+		return <></>;
+	}
+
+	return (
+		<div className={style.pageWithProductHeader}>
+			<ProductPageHeaderContainer logo={logo} />
+			{children}
 		</div>
 	);
 };
