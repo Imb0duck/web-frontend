@@ -2,7 +2,7 @@ import React, { MutableRefObject, useMemo, useRef, useState } from 'react';
 import style from './StoreCreation.module.scss';
 import Logo from '../../assets/header/Logo';
 import { toFormikValidationSchema } from 'zod-formik-adapter';
-import { ErrorMessage, Field, Form, Formik, FormikProps } from 'formik';
+import { ErrorMessage, Field, FieldProps, Form, Formik, FormikProps } from 'formik';
 import { z } from 'zod';
 import storeCreationSchema from '../../formvalidation/StoreCreationFormSchema';
 import storeCreationFormSchema, {
@@ -318,21 +318,23 @@ const TgForm: React.FC<TgFormPropsType> = ({ formikRef }) => {
 				<ErrorMessage name={name} component="div" className={style.error} />
 				<label>
 					<span>{label}</span>
-					<Field name={name} type="number" className={style.input} />
-					{typeof metrics === 'string'
-						? metrics
-						: (() => {
-							const item = formikRef.current?.values[name];
-							if (!item) {
-								return;
-							}
-							return getNoun(
-									item as number,
-									metrics.one,
-									metrics.few,
-									metrics.others,
-							);
-						})()}
+					<Field name={name}>
+						{({ field }: FieldProps) => (
+							<>
+								<input className={style.input} type="number" {...field} />
+								{typeof metrics === 'string'
+									? metrics
+									: (() => {
+										return getNoun(
+											field.value,
+											metrics.one,
+											metrics.few,
+											metrics.others,
+										);
+									})()}
+							</>
+						)}
+					</Field>
 				</label>
 			</div>
 		);
@@ -419,21 +421,28 @@ const VkForm: React.FC<VkFormPropsType> = ({ formikRef }) => {
 				<ErrorMessage name={name} component="div" className={style.error} />
 				<label>
 					<span>{label}</span>
-					<Field name={name} type="number" step={step} className={style.input} />
-					{typeof metrics === 'string'
-						? metrics
-						: (() => {
-							const item = formikRef.current?.values[name];
-							if (!item) {
-								return;
-							}
-							return getNoun(
-									item as number,
-									metrics.one,
-									metrics.few,
-									metrics.others,
-							);
-						})()}
+					<Field name={name}>
+						{({ field }: FieldProps) => (
+							<>
+								<input
+									className={style.input}
+									type="number"
+									step={step}
+									{...field}
+								/>
+								{typeof metrics === 'string'
+									? metrics
+									: (() => {
+										return getNoun(
+											field.value,
+											metrics.one,
+											metrics.few,
+											metrics.others,
+										);
+									})()}
+							</>
+						)}
+					</Field>
 				</label>
 			</div>
 		);

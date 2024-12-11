@@ -23,6 +23,7 @@ import InvoiceCard from './components/store/cards/InvoiceCard';
 import PasswordResetRequestContainer from './components/passwordreset/PasswordResetRequestContainer';
 import PasswordResetInstruction from './components/passwordreset/PasswordResetInstruction';
 import PasswordResetContainer from './components/passwordreset/PasswordResetContainer';
+import ProductCreationContainer from './components/product/creation/ProductCreationContainer';
 
 const AppContainer: React.FC = () => {
 	return (
@@ -116,6 +117,14 @@ const App: React.FC = () => {
 							<WithStoreHeader>
 								<StoreContainer />
 							</WithStoreHeader>
+						}
+					/>
+					<Route
+						path={'/item/new'}
+						element={
+							<div className={style.productCreationPage}>
+								<ProductCreationContainer />
+							</div>
 						}
 					/>
 					<Route path={'*'} element={<Navigate to={'/404'} />} />
