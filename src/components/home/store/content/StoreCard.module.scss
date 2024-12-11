@@ -28,15 +28,15 @@
 
 .storeName {
 	font-family: common.$default-font-family;
-	font-size: 40px;
+	font-size: 20px;
 	padding: 0 5%;
 	display: -webkit-box;
 	-webkit-box-orient: vertical;
 	-webkit-line-clamp: 2;
 	overflow: hidden;
 	text-overflow: ellipsis;
-	height: 120px;
-	line-height: 60px;
-	word-break: break-all;
+	height: 60px;
+	line-height: 30px;
+	word-break: break-word;
 	text-align: start;
 }
