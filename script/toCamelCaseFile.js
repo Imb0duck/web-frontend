@@ -1,18 +1,35 @@
 const fs = require('fs');
 
-const convertSnakeToPascal = (str) => {
-	return str.replace(/_([a-z])/g, (g) => g[1].toUpperCase());
-};
+function snakeToCamel(snakeStr) {
+	return snakeStr.replace(/(_\w)/g, (matches) => matches[1].toUpperCase());
+}
 
-const processFile = (filePath) => {
-	const fileContent = fs.readFileSync(filePath, 'utf-8');
-	const modifiedContent = fileContent.replaceAll(/([a-z]+)_([a-z]+)/g, (match, part1, part2) => {
-		return `${part1}${part2.charAt(0).toUpperCase()}${part2.slice(1)}`;
+function transformFileContent(content) {
+	const transformedContent = content.replace(/(\w+)\??:\s*\w+/g, (match) => {
+		const [key, ...rest] = match.split(':');
+		const transformedKey = snakeToCamel(key.trim().replace(/\?$/, ''));
+		const questionMark = key.trim().endsWith('?') ? '?' : '';
+		return `${transformedKey}${questionMark}: ${rest.join(':').trim()}`;
 	});
-	fs.writeFileSync(filePath, modifiedContent);
-};
+	return transformedContent;
+}
 
-const inputFilePath = process.argv[2]; // путь к сгенерированному файлу
-processFile(inputFilePath);
+function processFile(inputFilePath, outputFilePath) {
+	fs.readFile(inputFilePath, 'utf8', (err, data) => {
+		if (err) {
+			console.error('Error reading file:', err);
+			return;
+		}
+		const transformedData = transformFileContent(data);
+		fs.writeFile(outputFilePath, transformedData, (err) => {
+			if (err) {
+				console.error('Error writing file:', err);
+				return;
+			}
+			console.log('File transformed and saved successfully.');
+		});
+	});
+}
 
-console.log(`File ${inputFilePath} processed successfully!`);
+const filePath = process.argv[2]; // путь к сгенерированному файлу
+processFile(filePath, filePath);
