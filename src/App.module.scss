@@ -66,3 +66,12 @@
 	width: max-content;
 	min-width: 100%;
 }
+
+.pageWithDefaultHeaderOverflowed {
+	background: common.$radial-gradient-background;
+	display: flex;
+	flex-flow: column nowrap;
+	min-height: 100vh;
+	min-width: 100%;
+	width: max-content;
+}

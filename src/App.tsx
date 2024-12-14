@@ -26,6 +26,7 @@ import PasswordResetContainer from './components/passwordreset/PasswordResetCont
 import { useProductWithStoreLogoStorage } from './zustand/ProductWithStoreLogoStorage';
 import ProductContainer from './components/product/ProductContainer';
 import ProductPageHeaderContainer from './components/header/ProductPageHeaderContainer';
+import OrderContainer from './components/order/OrderContainer';
 
 const AppContainer: React.FC = () => {
 	return (
@@ -127,6 +128,14 @@ const App: React.FC = () => {
 							<WithProductPageHeader>
 								<ProductContainer />
 							</WithProductPageHeader>
+						}
+					/>
+					<Route
+						path={'/order'}
+						element={
+							<div className={style.pageWithDefaultHeaderOverflowed}>
+								<OrderContainer />
+							</div>
 						}
 					/>
 					<Route path={'*'} element={<Navigate to={'/404'} />} />

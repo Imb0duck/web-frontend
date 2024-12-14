@@ -8,6 +8,7 @@ import snakecaseKeys from 'snakecase-keys';
 import { StoreApi } from './StoreApi';
 import { TgApi } from './TgApi';
 import { VkApi } from './VkApi';
+import { OrderApi } from './OrderApi';
 
 export const REFRESH_TOKEN = 'refresh_token';
 export const ACCESS_TOKEN = 'access_token';
@@ -40,6 +41,11 @@ export enum ProductResponseCodes {
 	NOT_STORE_OWNER = StatusCodes.FORBIDDEN,
 	NOT_PRODUCT_OWNER = StatusCodes.FORBIDDEN,
 	PRODUCT_NOT_FOUND = StatusCodes.NOT_FOUND,
+}
+
+export enum OrderResponseCodes {
+	ORDER_NOT_FOUND = StatusCodes.NOT_FOUND,
+	NOT_ORDER_OWNER = StatusCodes.FORBIDDEN,
 }
 
 export const DEFAULT_ERROR_MESSAGE = 'Произошла ошибка. Попробуйте позже';
@@ -168,6 +174,10 @@ export const tgApi = new TgApi(httpClient);
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 export const vkApi = new VkApi(httpClient);
+
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
+export const orderApi = new OrderApi(httpClient);
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
