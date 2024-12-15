@@ -8,6 +8,7 @@ type HeaderPropsType = {
 	// eslint-disable-next-line @typescript-eslint/naming-convention
 	content?: JSX.Element;
 	onSearch: (query: string) => void;
+	searchQuery: string;
 };
 
 const MainHeader: React.FC<HeaderPropsType> = ({
@@ -15,8 +16,9 @@ const MainHeader: React.FC<HeaderPropsType> = ({
 	// eslint-disable-next-line @typescript-eslint/naming-convention
 	content,
 	onSearch,
+	searchQuery,
 }) => {
-	const [searchInput, setSearchInput] = useState('');
+	const [searchInput, setSearchInput] = useState(searchQuery);
 	const location = useLocation();
 
 	const handleSearch = () => {
@@ -24,7 +26,12 @@ const MainHeader: React.FC<HeaderPropsType> = ({
 			return;
 		}
 		onSearch(searchInput.trim());
-		setSearchInput('');
+	};
+
+	const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+		if (event.key === 'Enter') {
+			handleSearch();
+		}
 	};
 
 	return (
@@ -38,6 +45,7 @@ const MainHeader: React.FC<HeaderPropsType> = ({
 					type="text"
 					placeholder="Поиск магазина"
 					value={searchInput}
+					onKeyDown={handleKeyDown}
 					onChange={(e) => setSearchInput(e.target.value)}
 				/>
 				<button onClick={handleSearch}>

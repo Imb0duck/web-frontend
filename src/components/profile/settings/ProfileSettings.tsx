@@ -8,6 +8,7 @@ import PasswordChangeContainer from './PasswordChangeContainer';
 import LogoutContainer from '../logout/LogoutContainer';
 import { toast } from 'react-toastify';
 import { z } from 'zod';
+import { useNavigate } from 'react-router-dom';
 
 type FormValues = z.infer<typeof changeDataFormSchema>;
 
@@ -107,6 +108,7 @@ const ProfileSettings: React.FC<PropsType> = ({
 
 const DataForm: React.FC<FormPropsType> = ({ firstName, lastName, birthdate, changeData }) => {
 	const [isFetching, setIsFetching] = useState(false);
+	const navigator = useNavigate();
 
 	const initialValues = useMemo(
 		() => ({
@@ -147,6 +149,7 @@ const DataForm: React.FC<FormPropsType> = ({ firstName, lastName, birthdate, cha
 				const msg = await changeData(values.firstName, values.lastName, values.birthdate);
 				if (!msg) {
 					toast.success('Данные успешно изменены');
+					navigator('/profile');
 				} else {
 					toast.error(msg);
 				}

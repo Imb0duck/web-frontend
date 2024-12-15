@@ -12,7 +12,7 @@ const LoginOrProfile: FC<PropsType> = ({ isAuth, onLoginClick, onProfileClick })
 	return (
 		<div className={style.profileButton} onClick={isAuth ? onProfileClick : onLoginClick}>
 			<img src={person_circle} alt="profile" />
-			<div>{isAuth ? 'Личный кабинет' : 'Войти'}</div>
+			<div>{isAuth ? 'Профиль' : 'Войти'}</div>
 		</div>
 	);
 };
