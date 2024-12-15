@@ -8,6 +8,7 @@ import EmailVerificationContainer from './components/emailverification/EmailVeri
 import { AxiosInstance } from './api/API';
 import ProfileContainer from './components/profile/ProfileContainer';
 import PageNotFound from './components/pagenotfound/PageNotFound';
+import ServiceCallError from './components/serviceCallError/ServiceCallError';
 import ProfileSettingsContainer from './components/profile/settings/ProfileSettingsContainer';
 import 'react-toastify/dist/ReactToastify.css';
 import { ToastContainer } from 'react-toastify';
@@ -115,6 +116,7 @@ const App: React.FC = () => {
 					/>
 					<Route path={'/password-reset/:code'} element={<PasswordResetContainer />} />
 					<Route path={'/404'} element={<PageNotFound />} />
+					<Route path={'/500'} element={<ServiceCallError />} />
 					<Route
 						path={'/store/:storeId'}
 						element={

@@ -6,6 +6,7 @@ import Logo from '../../assets/header/Logo';
 import passwordChangeFormSchema from '../../formvalidation/PasswordChangeFormSchema';
 import { toast } from 'react-toastify';
 import { z } from 'zod';
+import { useNavigate } from 'react-router-dom';
 
 type FormValues = z.infer<typeof passwordChangeFormSchema>;
 
@@ -34,6 +35,7 @@ const PasswordChange: React.FC<PropsType> = ({ changePassword }) => {
 const PasswordForm: React.FC<FormPropsType> = ({ changePassword }) => {
 	const [errorMsg, setErrorMsg] = useState<string | null>(null);
 	const [isFetching, setIsFetching] = useState(false);
+	const navigator = useNavigate();
 	const initialValues = useMemo(
 		() => ({
 			password: '',
@@ -74,6 +76,7 @@ const PasswordForm: React.FC<FormPropsType> = ({ changePassword }) => {
 				if (!result) {
 					toast.success('Пароль успешно изменен');
 					setErrorMsg(null);
+					navigator('/profile');
 				} else {
 					setErrorMsg(result);
 				}

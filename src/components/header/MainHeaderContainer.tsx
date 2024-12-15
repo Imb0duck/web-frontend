@@ -10,7 +10,7 @@ type PropsType = {
 const MainHeaderContainer: React.FC<PropsType> = ({ content }) => {
 	const navigate = useNavigate();
 	const location = useLocation();
-	const { resetFilter, setSearchQuery } = useHomeStorage();
+	const { resetFilter, setSearchQuery, searchQuery } = useHomeStorage();
 
 	const onHomeClick = () => {
 		resetFilter();
@@ -24,7 +24,14 @@ const MainHeaderContainer: React.FC<PropsType> = ({ content }) => {
 		}
 	};
 
-	return <MainHeader onHomeClick={onHomeClick} onSearch={handleSearch} content={content} />;
+	return (
+		<MainHeader
+			onHomeClick={onHomeClick}
+			onSearch={handleSearch}
+			searchQuery={searchQuery}
+			content={content}
+		/>
+	);
 };
 
 export default MainHeaderContainer;
