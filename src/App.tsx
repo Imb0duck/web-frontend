@@ -27,6 +27,7 @@ import { useProductWithStoreLogoStorage } from './zustand/ProductWithStoreLogoSt
 import ProductContainer from './components/product/ProductContainer';
 import ProductPageHeaderContainer from './components/header/ProductPageHeaderContainer';
 import OrderContainer from './components/order/OrderContainer';
+import ProductCreationContainer from './components/product/creation/ProductCreationContainer';
 
 const AppContainer: React.FC = () => {
 	return (
@@ -120,6 +121,14 @@ const App: React.FC = () => {
 							<WithStoreHeader>
 								<StoreContainer />
 							</WithStoreHeader>
+						}
+					/>
+					<Route
+						path={'item/new'}
+						element={
+							<div className={style.productCreationPage}>
+								<ProductCreationContainer />
+							</div>
 						}
 					/>
 					<Route
@@ -220,17 +229,17 @@ const WithProductPageHeader: React.FC<WithProductPageHeaderProps> = ({ children 
 		}
 	}, [itemId, loadLogo]);
 
+	if (error) {
+		navigate('/404');
+		return <></>;
+	}
+
 	if (!logo) {
 		return (
 			<div className={style.loading}>
 				<Preloader />
 			</div>
 		);
-	}
-
-	if (error) {
-		navigate('/404');
-		return <></>;
 	}
 
 	return (
