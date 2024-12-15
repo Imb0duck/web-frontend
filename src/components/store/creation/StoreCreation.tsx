@@ -194,11 +194,13 @@ const StoreCreationFrom: React.FC<StoreCreationPropsType> = ({
 							return;
 						}
 					}
-					uploadStoreLogo().catch((error) => {
+					try {
+						await uploadStoreLogo();
+					} catch (error) {
 						if (error instanceof Error) {
 							toast.error(error.message);
 						}
-					});
+					}
 				}
 				setIsFetching(false);
 				navigator(`/store/${creationStoreId}`);
