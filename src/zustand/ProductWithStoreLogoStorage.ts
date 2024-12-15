@@ -19,7 +19,7 @@ export const useProductWithStoreLogoStorage = create<ProductWithStoreLogoState>(
 			const storeResponse = await storeApi.stores.getStoreInfoShort(
 				productResponse.data.storeId,
 			);
-			const logo = storeResponse.data.logoUrl || defaultLogo;
+			const logo = storeResponse.data.logoUrl ?? defaultLogo;
 			set({ logo });
 		} catch (error) {
 			set({ error: 'Invalid link' });
