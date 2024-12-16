@@ -47,6 +47,7 @@ export enum OrderResponseCodes {
 	ORDER_NOT_FOUND = StatusCodes.NOT_FOUND,
 	NOT_ORDER_OWNER = StatusCodes.FORBIDDEN,
 	BAD_STORE_OR_PRODUCT = StatusCodes.BAD_REQUEST,
+	NOT_SELLER = StatusCodes.FORBIDDEN,
 }
 
 export const DEFAULT_ERROR_MESSAGE = 'Произошла ошибка. Попробуйте позже';

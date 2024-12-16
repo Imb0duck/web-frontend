@@ -1,5 +1,5 @@
 /* eslint-disable */
-/* tslint:disable */
+/* tslint: disable */
 /*
  * ---------------------------------------------------------------
  * ## THIS FILE WAS GENERATED VIA SWAGGER-TYPESCRIPT-API        ##
@@ -134,7 +134,10 @@ export interface OrderInfoModel {
 	orderId: string;
 	/** Order Reception Timestamp */
 	orderReceptionTimestamp: string | null;
-	/** Products */
+	/**
+	 * Products
+	 * products are sorted in descending of their prices
+	 */
 	products: ProductModel[];
 	status: OrderStatus;
 	/** Store Id */
@@ -166,13 +169,8 @@ export interface ProductModel {
 	count: number;
 	/** Id */
 	id: string;
-	/**
-	 * Logo Url
-	 * @format uri
-	 * @minLength 1
-	 * @maxLength 2083
-	 */
-	logoUrl: string;
+	/** Logo Url */
+	logoUrl?: string | null;
 	/**
 	 * Price
 	 * Price of product in kopeks
@@ -186,6 +184,40 @@ export interface ProductModel {
 	 * @maxLength 128
 	 */
 	title: string;
+}
+
+/** SingleOrderInfoModel */
+export interface SingleOrderInfoModel {
+	contactInfo: OrderContactInfoModel;
+	deliveryAddress: AddressModel;
+	/** Is Seller */
+	isSeller: boolean;
+	/**
+	 * Order Creation Timestamp
+	 * @format date-time
+	 */
+	orderCreationTimestamp: string;
+	/**
+	 * Order Id
+	 * @format uuid4
+	 */
+	orderId: string;
+	/** Order Reception Timestamp */
+	orderReceptionTimestamp: string | null;
+	/**
+	 * Products
+	 * products are sorted in descending of their prices
+	 */
+	products: ProductModel[];
+	status: OrderStatus;
+	/** Store Id */
+	storeId: string;
+	/**
+	 * Total Price
+	 * Total price of order in kopeks
+	 * @min 0
+	 */
+	totalPrice: number;
 }
 
 /** UserBalanceModel */
@@ -448,22 +480,30 @@ export class OrderApi<SecurityDataType extends unknown> {
 			}),
 
 		/**
-		 * @description Returns user's active orders sorted in descending by creation date.
+		 * @description Returns active orders sorted in descending by creation date. See parameter `ordered_from` for details.
 		 *
 		 * @tags orders
-		 * @name GetUserActiveOrders
-		 * @summary Get User Active Orders
+		 * @name GetActiveOrders
+		 * @summary Get Active Orders
 		 * @request GET:/orders/active
 		 * @secure
 		 */
-		getUserActiveOrders: (
-			query?: {
-				/** Product Limit */
+		getActiveOrders: (
+			query: {
+				/**
+				 * Ordered From
+				 * True: returns orders that were ordered from current user's store, False: returns orders that current user ordered
+				 */
+				orderedFrom: boolean;
+				/**
+				 * Product Limit
+				 * Max number of products that will be returned in the order
+				 */
 				productLimit?: number | null;
 			},
 			params: RequestParams = {},
 		) =>
-			this.http.request<UserOrdersModel, HTTPValidationError>({
+			this.http.request<UserOrdersModel, DetailModel | HTTPValidationError>({
 				path: `/orders/active`,
 				method: 'GET',
 				query: query,
@@ -473,22 +513,30 @@ export class OrderApi<SecurityDataType extends unknown> {
 			}),
 
 		/**
-		 * @description Returns user's archive orders sorted in descending by creation date.
+		 * @description Returns archive orders sorted in descending by creation date. See parameter `ordered_from` for details.
 		 *
 		 * @tags orders
-		 * @name GetUserArchiveOrders
-		 * @summary Get User Archive Orders
+		 * @name GetArchiveOrders
+		 * @summary Get Archive Orders
 		 * @request GET:/orders/archive
 		 * @secure
 		 */
-		getUserArchiveOrders: (
-			query?: {
-				/** Product Limit */
+		getArchiveOrders: (
+			query: {
+				/**
+				 * Ordered From
+				 * True: returns orders that were ordered from current user's store, False: returns orders that current user was ordered
+				 */
+				orderedFrom: boolean;
+				/**
+				 * Product Limit
+				 * Max number of products that will be returned in the order
+				 */
 				productLimit?: number | null;
 			},
 			params: RequestParams = {},
 		) =>
-			this.http.request<UserOrdersModel, HTTPValidationError>({
+			this.http.request<UserOrdersModel, DetailModel | HTTPValidationError>({
 				path: `/orders/archive`,
 				method: 'GET',
 				query: query,
@@ -503,11 +551,11 @@ export class OrderApi<SecurityDataType extends unknown> {
 		 * @tags orders
 		 * @name GetOrderInfo
 		 * @summary Get Order Info
-		 * @request GET:/orders/{orderId}
+		 * @request GET:/orders/{order_id}
 		 * @secure
 		 */
 		getOrderInfo: (orderId: string, params: RequestParams = {}) =>
-			this.http.request<OrderInfoModel, DetailModel | HTTPValidationError>({
+			this.http.request<SingleOrderInfoModel, DetailModel | HTTPValidationError>({
 				path: `/orders/${orderId}`,
 				method: 'GET',
 				secure: true,
@@ -521,7 +569,7 @@ export class OrderApi<SecurityDataType extends unknown> {
 		 * @tags orders
 		 * @name ChangeOrderStatus
 		 * @summary Change Order Status
-		 * @request PATCH:/orders/{orderId}/status
+		 * @request PATCH:/orders/{order_id}/status
 		 * @secure
 		 */
 		changeOrderStatus: (
