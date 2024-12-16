@@ -3,23 +3,22 @@ import { storeApi } from '../api/API';
 import type { ProductType } from '../components/product/Product';
 
 interface ProductState {
-	product: ProductType | null;
 	isLoading: boolean;
-	error: string | null;
-	fetchProduct: (productId: string) => Promise<void>;
+	loadProduct: (productId: string) => Promise<ProductType>;
 }
 
 export const useProductStorage = create<ProductState>((set) => ({
-	product: null,
 	isLoading: false,
 	error: null,
-	fetchProduct: async (productId: string) => {
-		set({ isLoading: true, error: null });
+	loadProduct: async (productId: string) => {
+		set({ isLoading: true });
 		try {
 			const response = await storeApi.products.getProductInfoFull(productId);
-			set({ product: response.data, isLoading: false });
+			set({ isLoading: false });
+			return response.data;
 		} catch (error) {
-			set({ error: 'Не удалось загрузить данные о товаре', isLoading: false });
+			set({ isLoading: false });
+			throw new Error('Не удалось загрузить данные о товаре');
 		}
 	},
 }));

@@ -68,6 +68,19 @@
 	min-height: 100vh;
 }
 
+.emptyCart {
+	background: common.$radial-gradient-background;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	min-height: 100vh;
+
+	h1 {
+		font-size: 64px;
+		text-align: center;
+	}
+}
+
 .pageWithDefaultHeaderOverflowed {
 	background: common.$radial-gradient-background;
 	display: flex;

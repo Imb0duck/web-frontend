@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useNavigate, useParams } from 'react-router-dom';
 import LoginContainer from './components/login/LoginContainer';
 import HomeContainer from './components/home/HomeContainer';
@@ -11,7 +11,7 @@ import PageNotFound from './components/pagenotfound/PageNotFound';
 import ServiceCallError from './components/serviceCallError/ServiceCallError';
 import ProfileSettingsContainer from './components/profile/settings/ProfileSettingsContainer';
 import 'react-toastify/dist/ReactToastify.css';
-import { ToastContainer } from 'react-toastify';
+import { toast, ToastContainer } from 'react-toastify';
 import MainHeaderContainer from './components/header/MainHeaderContainer';
 import RegisterConfirmation from './components/register/RegistorConfirmation';
 import StoreCreationContainer from './components/store/creation/StoreCreationContainer';
@@ -21,14 +21,17 @@ import { useStoreStorage } from './zustand/StoreStorage';
 import Preloader from './components/assets/preloader/Preloader';
 import Modal from './components/assets/modal/Modal';
 import InvoiceCard from './components/store/cards/InvoiceCard';
+import ProductPageHeaderContainer from './components/header/ProductPageHeaderContainer';
 import PasswordResetRequestContainer from './components/passwordreset/PasswordResetRequestContainer';
 import PasswordResetInstruction from './components/passwordreset/PasswordResetInstruction';
 import PasswordResetContainer from './components/passwordreset/PasswordResetContainer';
 import { useProductWithStoreLogoStorage } from './zustand/ProductWithStoreLogoStorage';
 import ProductContainer from './components/product/ProductContainer';
-import ProductPageHeaderContainer from './components/header/ProductPageHeaderContainer';
 import OrderContainer from './components/order/OrderContainer';
 import ProductCreationContainer from './components/product/creation/ProductCreationContainer';
+import OrderCreationContainer from './components/order/creation/OrderCreationContainer';
+import { useCookies } from 'react-cookie';
+import { useProductStorage } from './zustand/ProductStorage';
 
 const AppContainer: React.FC = () => {
 	return (
@@ -123,6 +126,14 @@ const App: React.FC = () => {
 							<WithStoreHeader>
 								<StoreContainer />
 							</WithStoreHeader>
+						}
+					/>
+					<Route
+						path={'/order/new'}
+						element={
+							<OrderPageHeader>
+								<OrderCreationContainer />
+							</OrderPageHeader>
 						}
 					/>
 					<Route
@@ -234,6 +245,54 @@ const WithProductPageHeader: React.FC<WithProductPageHeaderProps> = ({ children 
 	if (error) {
 		navigate('/404');
 		return <></>;
+	}
+
+	if (!logo) {
+		return (
+			<div className={style.loading}>
+				<Preloader />
+			</div>
+		);
+	}
+
+	return (
+		<div className={style.pageWithProductHeader}>
+			<ProductPageHeaderContainer logo={logo} />
+			{children}
+		</div>
+	);
+};
+
+const OrderPageHeader: React.FC<WithProductPageHeaderProps> = ({ children }) => {
+	const [cookies] = useCookies();
+	const { loadLogo, logo } = useStoreStorage();
+	const { loadProduct } = useProductStorage();
+	const navigate = useNavigate();
+
+	const itemId = useMemo(() => cookies['itemId'], [cookies]);
+
+	useEffect(() => {
+		if (itemId) {
+			loadProduct(itemId)
+				.then((product) => {
+					loadLogo(product.storeId)
+						.then(() => ({}))
+						.catch(() => navigate('/404'));
+				})
+				.catch((error) => {
+					if (error instanceof Error) {
+						toast.error(error.message);
+					}
+				});
+		}
+	}, [itemId, loadLogo, loadProduct, navigate]);
+
+	if (!itemId) {
+		return (
+			<div className={style.emptyCart}>
+				<h1>Корзина пуста</h1>
+			</div>
+		);
 	}
 
 	if (!logo) {

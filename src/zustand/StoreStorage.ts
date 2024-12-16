@@ -20,8 +20,9 @@ export const useStoreStorage = create<StoreStorage>()((set) => ({
 			const response = await storeApi.stores.getStoreInfoShort(storeId);
 			if (response.data.logoUrl == undefined) {
 				set((state) => ({ ...state, logo: DEFAULT_LOGO }));
+			} else {
+				set((state) => ({ ...state, logo: response.data.logoUrl }));
 			}
-			set((state) => ({ ...state, logo: response.data.logoUrl }));
 		} catch (e) {
 			throw new Error('Invalid link');
 		}
