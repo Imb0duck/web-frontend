@@ -18,9 +18,7 @@ export const useTgStorage = create<TgStorage>(() => ({
 					throw new Error('Вы не владелец магазина');
 				}
 				if (e.status === NetworksResponseCodes.NETWORK_BUSY) {
-					// считаем что нет ошибки, если соцсеть уже имеется,
-					// чтобы дальше мог продолжаться процесс регистрации магазина.
-					return;
+					throw new Error('Соцсеть уже добавлена к магазину');
 				}
 			}
 			throw new Error(DEFAULT_ERROR_MESSAGE);
