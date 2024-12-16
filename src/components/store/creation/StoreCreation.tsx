@@ -78,8 +78,8 @@ const StoreCreationFrom: React.FC<StoreCreationPropsType> = ({
 	const tgFormikRef: MutableRefObject<FormikProps<TgFormValues> | null> =
 		useRef<FormikProps<TgFormValues> | null>(null);
 
-	const vkFormikRef: MutableRefObject<FormikProps<VkFormValues> | null> =
-		useRef<FormikProps<VkFormValues> | null>(null);
+	// const vkFormikRef: MutableRefObject<FormikProps<VkFormValues> | null> =
+	// 	useRef<FormikProps<VkFormValues> | null>(null);
 
 	const defaultValues = useMemo(
 		() => ({
@@ -93,7 +93,13 @@ const StoreCreationFrom: React.FC<StoreCreationPropsType> = ({
 		return (
 			<div className={style.inputBox}>
 				<ErrorMessage name={name} component="div" className={style.error} />
-				<Field name={name} type="text" placeholder={placeholder} className={style.input} />
+				<Field
+					name={name}
+					type="text"
+					placeholder={placeholder}
+					className={style.input}
+					disabled={creationStoreId}
+				/>
 			</div>
 		);
 	};
@@ -107,6 +113,7 @@ const StoreCreationFrom: React.FC<StoreCreationPropsType> = ({
 					as="textarea"
 					placeholder={placeholder}
 					className={style.input}
+					disabled={creationStoreId}
 				/>
 			</div>
 		);
@@ -133,7 +140,7 @@ const StoreCreationFrom: React.FC<StoreCreationPropsType> = ({
 
 				// show errors on forms if they weren't touched
 				tgFormikRef.current?.handleSubmit();
-				vkFormikRef.current?.handleSubmit();
+				// vkFormikRef.current?.handleSubmit();
 
 				// check is tgForm has errors.
 				if (
@@ -143,12 +150,12 @@ const StoreCreationFrom: React.FC<StoreCreationPropsType> = ({
 					return;
 				}
 
-				if (
-					networks.includes(Networks.vk) &&
-					Object.keys((await vkFormikRef.current?.validateForm()) ?? {}).length !== 0
-				) {
-					return;
-				}
+				// if (
+				// 	networks.includes(Networks.vk) &&
+				// 	Object.keys((await vkFormikRef.current?.validateForm()) ?? {}).length !== 0
+				// ) {
+				// 	return;
+				// }
 
 				setIsFetching(true);
 
@@ -179,21 +186,21 @@ const StoreCreationFrom: React.FC<StoreCreationPropsType> = ({
 							return;
 						}
 					}
-					if (networks.includes(Networks.vk) && vkFormikRef.current?.values) {
-						try {
-							await createVkGroupActivity(
-								creationStoreId,
-								vkFormikRef.current?.values,
-							);
-							vkFormikRef.current?.resetForm();
-						} catch (error) {
-							if (error instanceof Error) {
-								toast.error(`VK: ${error.message}`);
-							}
-							setIsFetching(false);
-							return;
-						}
-					}
+					// if (networks.includes(Networks.vk) && vkFormikRef.current?.values) {
+					// 	try {
+					// 		await createVkGroupActivity(
+					// 			creationStoreId,
+					// 			vkFormikRef.current?.values,
+					// 		);
+					// 		vkFormikRef.current?.resetForm();
+					// 	} catch (error) {
+					// 		if (error instanceof Error) {
+					// 			toast.error(`VK: ${error.message}`);
+					// 		}
+					// 		setIsFetching(false);
+					// 		return;
+					// 	}
+					// }
 					try {
 						await uploadStoreLogo();
 					} catch (error) {
@@ -244,19 +251,19 @@ const StoreCreationFrom: React.FC<StoreCreationPropsType> = ({
 							{networks.find((network) => network === Networks.tg) && (
 								<TgForm formikRef={tgFormikRef} />
 							)}
-							<div className={style.checkboxBox}>
-								<label className={style.checkbox}>
-									<input
-										type="checkbox"
-										checked={networks.includes(Networks.vk)}
-										onChange={() => handleNetworkChange(Networks.vk)}
-									/>
-									<h3>Вконтакте</h3>
-								</label>
-							</div>
-							{networks.find((network) => network === Networks.vk) && (
-								<VkForm formikRef={vkFormikRef} />
-							)}
+							{/*<div className={style.checkboxBox}>*/}
+							{/*	<label className={style.checkbox}>*/}
+							{/*		<input*/}
+							{/*			type="checkbox"*/}
+							{/*			checked={networks.includes(Networks.vk)}*/}
+							{/*			onChange={() => handleNetworkChange(Networks.vk)}*/}
+							{/*		/>*/}
+							{/*		<h3>Вконтакте</h3>*/}
+							{/*	</label>*/}
+							{/*</div>*/}
+							{/*{networks.find((network) => network === Networks.vk) && (*/}
+							{/*	<VkForm formikRef={vkFormikRef} />*/}
+							{/*)}*/}
 						</div>
 					</div>
 
