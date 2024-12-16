@@ -32,6 +32,7 @@ import ProductCreationContainer from './components/product/creation/ProductCreat
 import OrderCreationContainer from './components/order/creation/OrderCreationContainer';
 import { useCookies } from 'react-cookie';
 import { useProductStorage } from './zustand/ProductStorage';
+import OrderListContainer from './components/profile/data/order/seller/list/OrderListContainer';
 
 const AppContainer: React.FC = () => {
 	return (
@@ -129,14 +130,6 @@ const App: React.FC = () => {
 						}
 					/>
 					<Route
-						path={'/order/new'}
-						element={
-							<OrderPageHeader>
-								<OrderCreationContainer />
-							</OrderPageHeader>
-						}
-					/>
-					<Route
 						path={'item/new'}
 						element={
 							<div className={style.productCreationPage}>
@@ -153,10 +146,27 @@ const App: React.FC = () => {
 						}
 					/>
 					<Route
+						path={'/order/new'}
+						element={
+							<OrderPageHeader>
+								<OrderCreationContainer />
+							</OrderPageHeader>
+						}
+					/>
+					<Route
 						path={'/order'}
 						element={
 							<div className={style.pageWithDefaultHeaderOverflowed}>
 								<OrderContainer />
+							</div>
+						}
+					/>
+					<Route
+						path={'/order/all'}
+						element={
+							<div className={style.pageWithDefaultHeader}>
+								<MainHeaderContainer />
+								<OrderListContainer />
 							</div>
 						}
 					/>

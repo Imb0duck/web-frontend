@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useOrderStore } from '../../zustand/OrderStorage';
+import { useOrderStorage } from '../../zustand/OrderStorage';
 import { useNavigate } from 'react-router-dom';
 import { ACCESS_TOKEN, REFRESH_TOKEN } from '../../api/API';
 import { OrderStatus } from '../../api/OrderApi';
@@ -10,7 +10,7 @@ import Modal from '../assets/modal/Modal';
 const OrderContainer: React.FC = () => {
 	const isAuth =
 		localStorage.getItem(ACCESS_TOKEN) != null && localStorage.getItem(REFRESH_TOKEN) != null;
-	const { order, cancelOrder, proceedOrder } = useOrderStore();
+	const { order, cancelOrder, proceedOrder } = useOrderStorage();
 	const [isModalOpen, setModalOpen] = useState(false);
 	const [role, setRole] = useState<'buyer' | 'seller'>('buyer');
 	const storeTitle = 'Хочу нажраться';

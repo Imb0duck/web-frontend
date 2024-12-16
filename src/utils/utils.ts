@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers */
 
+import { OrderStatus } from '../api/OrderApi';
+
 export function getNoun(number: number, one: string, few: string, others: string) {
 	let n = Math.abs(number);
 	n %= 100;
@@ -19,4 +21,21 @@ export function getNoun(number: number, one: string, few: string, others: string
 
 export function decoratePrice(price: number): string {
 	return new Intl.NumberFormat('ru-RU').format(price);
+}
+
+export function translateOrderStatus(status: OrderStatus) {
+	switch (status) {
+	case OrderStatus.Created:
+		return 'создан';
+	case OrderStatus.Assembly:
+		return 'в сборке';
+	case OrderStatus.OnTheWay:
+		return 'в пути';
+	case OrderStatus.AwaitingReceipt:
+		return 'ожидает получения';
+	case OrderStatus.Received:
+		return 'получен';
+	case OrderStatus.Canceled:
+		return 'отменен';
+	}
 }
