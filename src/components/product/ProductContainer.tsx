@@ -1,37 +1,41 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import Product from './Product';
+import Product, { ProductType } from './Product';
 import Preloader from '../assets/preloader/Preloader';
 import style from './Product.module.scss';
 import { toast } from 'react-toastify';
 import { useProductStorage } from '../../zustand/ProductStorage';
+import { useCookies } from 'react-cookie';
 
 const ProductContainer: React.FC = () => {
 	const [showFullDescription, setShowFullDescription] = useState(false);
+	const [cookies, setCookie] = useCookies(['itemId']);
 	const navigate = useNavigate();
-	const { product, isLoading, error, fetchProduct } = useProductStorage();
+	const { isLoading, loadProduct } = useProductStorage();
+	const [product, setProduct] = useState<ProductType | null>(null);
 	const { itemId } = useParams<{ itemId: string }>();
 
 	useEffect(() => {
 		if (itemId) {
-			fetchProduct(itemId);
+			loadProduct(itemId)
+				.then((product) => setProduct(product))
+				.catch((error) => {
+					if (error instanceof Error) {
+						toast.error(error.message);
+					}
+				});
 		}
-	}, [itemId, fetchProduct]);
-
-	useEffect(() => {
-		if (error) {
-			toast.error(error);
-		}
-	}, [error]);
+	}, [itemId, loadProduct]);
 
 	const handleBuyNow = () => {
 		if (product) {
-			navigate('/order/new');
+			setCookie('itemId', product.productId);
+			navigate(`/order/new`);
 		}
 	};
 
 	const toggleDescription = () => {
-		setShowFullDescription((prevstate) => !prevstate);
+		setShowFullDescription((prevState) => !prevState);
 	};
 
 	if (isLoading) {
@@ -42,7 +46,7 @@ const ProductContainer: React.FC = () => {
 		);
 	}
 
-	if (!product || error) {
+	if (!product) {
 		return <></>;
 	}
 

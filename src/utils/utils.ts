@@ -16,3 +16,7 @@ export function getNoun(number: number, one: string, few: string, others: string
 	}
 	return others;
 }
+
+export function decoratePrice(price: number): string {
+	return new Intl.NumberFormat('ru-RU').format(price);
+}

@@ -1,6 +1,7 @@
 import React from 'react';
 import style from './Store.module.scss';
 import noLogo from '../../assets/no-logo.svg';
+import { decoratePrice } from '../../utils/utils';
 
 const obeme = 'https://pikuco.ru/upload/test_stable/8e2/8e20ddff2efc7971be74102d34e7d4b7.webp';
 
@@ -42,10 +43,6 @@ type ProductCardType = {
 };
 
 const ProductCard: React.FC<ProductCardType> = ({ logoUrl, price, name }) => {
-	const decoratePrice = (price: number): string => {
-		return new Intl.NumberFormat('ru-RU').format(price);
-	};
-
 	return (
 		<div className={style.product}>
 			<div className={style.card}>

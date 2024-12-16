@@ -207,3 +207,11 @@ $lilian: #efcefa;
 	word-break: break-all;
 	text-align: start;
 }
+
+@mixin default-preloader {
+	min-height: 100vh;
+	min-width: 100%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+}
