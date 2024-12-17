@@ -12,7 +12,7 @@ import { z } from 'zod';
 import { toast } from 'react-toastify';
 import { toFormikValidationSchema } from 'zod-formik-adapter';
 import noLogo from '../../../assets/no-logo.svg';
-import { decoratePrice } from '../../../utils/utils';
+import { decoratePrice, logoFallback } from '../../../utils/utils';
 import InputMask from 'react-input-mask';
 
 type OrderCreationFormValues = z.infer<typeof orderCreationSchema>;
@@ -187,7 +187,11 @@ const OrderCreationForm: React.FC<OrderCreationPropsType> = ({
 							<div className={style.largeBlock}>
 								<h2>Ваш заказ</h2>
 								<h3 className={style.productTitle}>{product.title}</h3>
-								<img src={product.logoUrl || noLogo} alt="no-logo" />
+								<img
+									src={product.logoUrl || noLogo}
+									onError={logoFallback}
+									alt="no-logo"
+								/>
 								<div className={style.summaryRow}>
 									<span className={style.tiny}>
 										{decoratePrice(product.price)} ₽

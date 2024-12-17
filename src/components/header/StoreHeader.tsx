@@ -2,6 +2,7 @@ import React from 'react';
 import style from './StoreHeader.module.scss';
 import personCircle from '../../assets/profile.svg';
 import userInvoice from '../../assets/user-invoice.svg';
+import { logoFallback } from '../../utils/utils';
 
 type PropsType = {
 	isAuth: boolean;
@@ -13,7 +14,7 @@ const StoreHeader: React.FC<PropsType> = ({ isAuth, logoUrl, onInvoiceClick }) =
 	return (
 		<div className={style.wrapper}>
 			<div className={style.logo}>
-				<img src={logoUrl} alt="store_logo" />
+				<img src={logoUrl} onError={logoFallback} alt="store_logo" />
 			</div>
 
 			<div className={style.menuBlock}>
@@ -40,7 +41,7 @@ const Card: React.FC<CardPropsType> = ({ text, logoUrl, onClick }) => {
 	return (
 		<div className={style.item} onClick={onClick}>
 			<div className={style.picture}>
-				<img src={logoUrl} alt={'logo'} />
+				<img src={logoUrl} onError={logoFallback} alt={'logo'} />
 			</div>
 			<div className={style.text}>{text}</div>
 		</div>

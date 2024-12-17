@@ -2,6 +2,7 @@ import React from 'react';
 import style from './ProductPageHeader.module.scss';
 import personCircle from '../../assets/profile.svg';
 import { useNavigate } from 'react-router-dom';
+import { logoFallback } from '../../utils/utils';
 
 type PropsType = {
 	isAuth: boolean;
@@ -18,7 +19,7 @@ const Card: React.FC<CardPropsType> = ({ text, logoUrl, onClick }) => {
 	return (
 		<div className={style.item} onClick={onClick}>
 			<div className={style.picture}>
-				<img src={logoUrl} alt={'logo'} />
+				<img src={logoUrl} onError={logoFallback} alt={'logo'} />
 			</div>
 			<div className={style.text}>{text}</div>
 		</div>
@@ -39,7 +40,7 @@ const ProductPageHeader: React.FC<PropsType> = ({ isAuth, logoUrl }) => {
 	return (
 		<div className={style.wrapper}>
 			<div className={style.logo}>
-				<img src={logoUrl} alt="Store_logo" />
+				<img src={logoUrl} onError={logoFallback} alt="Store_logo" />
 			</div>
 
 			<div className={style.menuBlock}>

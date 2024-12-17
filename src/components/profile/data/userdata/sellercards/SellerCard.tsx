@@ -2,6 +2,7 @@ import React from 'react';
 import style from './SellerCard.module.scss';
 import storeLogo from '../../../../../assets/store.svg';
 import ordersLogo from '../../../../../assets/order-completed.svg';
+import { logoFallback } from '../../../../../utils/utils';
 
 const SellerCard = () => {
 	const onStoreClick = () => {
@@ -17,13 +18,13 @@ const SellerCard = () => {
 			<div className={style.element} onClick={onStoreClick}>
 				<div className={style.text}>Мой магазин</div>
 				<div className={style.image}>
-					<img src={storeLogo} alt={'store_logo'} />
+					<img src={storeLogo} onError={logoFallback} alt={'store_logo'} />
 				</div>
 			</div>
 			<div className={style.element} onClick={onOrdersClick}>
 				<div className={style.text}>Заказы покупателей</div>
 				<div className={style.image}>
-					<img src={ordersLogo} alt={'orders_logo'} />
+					<img src={ordersLogo} onError={logoFallback} alt={'orders_logo'} />
 				</div>
 			</div>
 		</div>
