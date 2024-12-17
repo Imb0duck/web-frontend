@@ -1,6 +1,7 @@
 import styles from './Product.module.scss';
 import { Characteristic } from '../../api/StoreApi';
 import defaultLogo from '../../assets/no-logo.svg';
+import { logoFallback } from '../../utils/utils';
 
 export type ProductType = {
 	title: string;
@@ -45,7 +46,7 @@ const Product: React.FC<ProductProps> = ({
 
 			<div className={styles.contentBlock}>
 				<div className={styles.imageBox}>
-					<img src={productLogoUrl} alt={title} />
+					<img src={productLogoUrl} onError={logoFallback} alt={title} />
 				</div>
 				<div className={styles.characteristics}>
 					<h2>О товаре: </h2>

@@ -2,7 +2,7 @@ import React from 'react';
 import style from './SellerOrderCard.module.scss';
 import { OrderInfoModel } from '../../../../../api/OrderApi';
 import noLogo from '../../../../../assets/no-logo.svg';
-import { translateOrderStatus } from '../../../../../utils/utils';
+import { logoFallback, translateOrderStatus } from '../../../../../utils/utils';
 
 type PropsType = Omit<
 	OrderInfoModel,
@@ -50,7 +50,12 @@ const SellerOrderCard: React.FC<PropsType> = ({
 				</div>
 				<div className={style.products}>
 					{products.map((product, id) => (
-						<img src={product.logoUrl || noLogo} alt={'product'} key={id} />
+						<img
+							src={product.logoUrl || noLogo}
+							onError={logoFallback}
+							alt={'product'}
+							key={id}
+						/>
 					))}
 				</div>
 			</div>

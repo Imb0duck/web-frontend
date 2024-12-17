@@ -1,7 +1,7 @@
 import React from 'react';
 import style from './Store.module.scss';
 import noLogo from '../../assets/no-logo.svg';
-import { decoratePrice } from '../../utils/utils';
+import { decoratePrice, logoFallback } from '../../utils/utils';
 
 const obeme = 'https://pikuco.ru/upload/test_stable/8e2/8e20ddff2efc7971be74102d34e7d4b7.webp';
 
@@ -47,7 +47,7 @@ const ProductCard: React.FC<ProductCardType> = ({ logoUrl, price, name }) => {
 		<div className={style.product}>
 			<div className={style.card}>
 				<div className={style.image}>
-					<img src={logoUrl ?? noLogo} alt={'product_logo'} />
+					<img src={logoUrl ?? noLogo} onError={logoFallback} alt={'product_logo'} />
 				</div>
 				<div className={style.price}>{`${decoratePrice(price)} ₽`}</div>
 				<div className={style.name}>{name}</div>

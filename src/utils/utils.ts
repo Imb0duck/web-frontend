@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers */
 
 import { OrderStatus } from '../api/OrderApi';
+import { SyntheticEvent } from 'react';
 
 export function getNoun(number: number, one: string, few: string, others: string) {
 	let n = Math.abs(number);
@@ -38,4 +39,9 @@ export function translateOrderStatus(status: OrderStatus) {
 	case OrderStatus.Canceled:
 		return 'отменен';
 	}
+}
+
+export function logoFallback(event: SyntheticEvent<HTMLImageElement, Event>) {
+	event.currentTarget.onerror = null;
+	event.currentTarget.style.display = 'none';
 }

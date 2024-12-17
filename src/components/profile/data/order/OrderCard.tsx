@@ -1,5 +1,6 @@
 import React from 'react';
 import style from './OrderCard.module.scss';
+import { logoFallback } from '../../../../utils/utils';
 
 type PropsType = {
 	orderNumber: string;
@@ -32,7 +33,7 @@ const OrderCard: React.FC<PropsType> = ({
 
 				<div className={style.shopNameAndLogoWrapper}>
 					<div className={style.logo}>
-						<img src={shopLogo} alt={'logo'} />
+						<img src={shopLogo} onError={logoFallback} alt={'logo'} />
 					</div>
 					<div className={style.shopName}>
 						<span>{shopName}</span>
@@ -53,7 +54,7 @@ const OrderCard: React.FC<PropsType> = ({
 				</div>
 				<div className={style.products}>
 					{products.map((product, id) => (
-						<img src={product} alt={'product'} key={id} />
+						<img src={product} onError={logoFallback} alt={'product'} key={id} />
 					))}
 				</div>
 			</div>
