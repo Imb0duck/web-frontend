@@ -8,7 +8,8 @@ import checkImg from '../../assets/check.svg';
 
 type PropsType = {
 	products: Array<ProductShortInfo>;
-	tgSubscribe: () => void;
+	tgSubscribe: () => Promise<void>;
+	tgUnsubscribe: () => Promise<void>;
 	onAddProductClick: () => void;
 	tgIsSubscribed: boolean;
 	shopData: StoreFullInfo;
@@ -22,6 +23,7 @@ const Store: React.FC<PropsType> = ({
 	tgIsSubscribed,
 	shopData,
 	isSeller,
+	tgUnsubscribe,
 }) => {
 	const navigator = useNavigate();
 	const [isFetching, setIsFetching] = useState(false);
@@ -30,9 +32,15 @@ const Store: React.FC<PropsType> = ({
 		navigator('/item/' + productId);
 	};
 
-	const onTgSubscribeClick = () => {
+	const onTgSubscribeClick = async () => {
 		setIsFetching(true);
-		tgSubscribe();
+		await tgSubscribe();
+		setIsFetching(false);
+	};
+
+	const onTgUnsubscribeClick = async () => {
+		setIsFetching(true);
+		await tgUnsubscribe();
 		setIsFetching(false);
 	};
 
@@ -42,11 +50,10 @@ const Store: React.FC<PropsType> = ({
 				{!isSeller && (
 					<div className={style.manageBlock}>
 						{tgIsSubscribed ? (
-							<div className={style.subscribed}>
-								<div className={style.subscribedText}>Вы подписаны</div>
-								<div className={style.check}>
-									<img src={checkImg} />
-								</div>
+							<div>
+								<button onClick={onTgUnsubscribeClick} disabled={isFetching}>
+									Отписаться от магазина
+								</button>
 							</div>
 						) : (
 							<div>

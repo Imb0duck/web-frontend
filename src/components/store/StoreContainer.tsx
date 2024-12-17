@@ -9,8 +9,16 @@ import { useUserStorage } from '../../zustand/UserStorage';
 
 const StoreContainer: React.FC = () => {
 	const { storeId } = useParams() as { storeId: string };
-	const { loadProducts, products, tgIsSubscribed, tgSubscribe, shopData, isOwner, getOwnerInfo } =
-		useStoreStorage();
+	const {
+		loadProducts,
+		products,
+		tgIsSubscribed,
+		tgSubscribe,
+		shopData,
+		isOwner,
+		getOwnerInfo,
+		tgUnsubscribe,
+	} = useStoreStorage();
 	const { userData, loadUserDataNoRedirect } = useUserStorage();
 	const navigate = useNavigate();
 
@@ -49,42 +57,41 @@ const StoreContainer: React.FC = () => {
 		return <></>;
 	}
 
-	const onTgSubscribeClick = () => {
+	const onTgSubscribeClick = async () => {
 		if (userData?.tgId) {
-			tgSubscribe(storeId, userData.tgId)
-				.then(() => ({}))
-				.catch((e) => {
-					const error = e as Error;
-					if (error.message === SHOP_NOT_FOUND_ERROR_MSG) {
-						toast.error('Данный магазин не принимает подписки');
-						return;
-					}
-					toast.error(error.message);
+			try {
+				await tgSubscribe(storeId, userData.tgId);
+			} catch (e) {
+				const error = e as Error;
+				if (error.message === SHOP_NOT_FOUND_ERROR_MSG) {
+					toast.error('Данный магазин не принимает подписки');
 					return;
-				});
+				}
+				toast.error(error.message);
+				return;
+			}
 		} else {
 			toast.error('Вы не авторизованы в telegram');
 		}
 	};
 
-	/*const onTgUnsubscribeClick = () => {
-
+	const onTgUnsubscribe = async () => {
 		if (!userData?.tgId) {
-			toast.error("Вы не авторизованы в telegram")
-			return
+			toast.error('Вы не авторизованы в telegram');
+			return;
 		}
 
-		tgUnsubscribe(storeId)
-			.then(() => ({}))
-			.catch((e) => {
-				const error = e as Error;
-				if (error.message === SHOP_NOT_FOUND_ERROR_MSG) {
-					toast.error("Данный магазин не принимает подписки");
-					return
-				}
-				toast.error(error.message);
-			})
-	}*/
+		try {
+			await tgUnsubscribe(storeId);
+		} catch (e) {
+			const error = e as Error;
+			if (error.message === SHOP_NOT_FOUND_ERROR_MSG) {
+				toast.error('Данный магазин не принимает подписки');
+				return;
+			}
+			toast.error(error.message);
+		}
+	};
 
 	const onAddProductClick = () => {
 		navigate(`/item/new`);
@@ -98,6 +105,7 @@ const StoreContainer: React.FC = () => {
 			tgIsSubscribed={tgIsSubscribed}
 			shopData={shopData}
 			isSeller={isOwner}
+			tgUnsubscribe={onTgUnsubscribe}
 		/>
 	);
 };
