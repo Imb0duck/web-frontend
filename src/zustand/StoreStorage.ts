@@ -132,6 +132,7 @@ export const useStoreStorage = create<StoreStorage>()((set) => ({
 			if (axios.isAxiosError(e)) {
 				if (e.status === StoreResponseCodes.STORE_NOT_FOUND) {
 					// Shop not register in tg activity
+					set((state) => ({ ...state, tgIsSubscribed: false }));
 					return;
 				}
 				if (e.status === HttpStatusCode.Unauthorized) {
@@ -162,7 +163,7 @@ export const useStoreStorage = create<StoreStorage>()((set) => ({
 	tgUnsubscribe: async (storeId: string) => {
 		try {
 			await tgApi.tg.deleteChannelSubscription(storeId);
-			set((state) => ({ ...state, tgIsSubscribed: true }));
+			set((state) => ({ ...state, tgIsSubscribed: false }));
 		} catch (e) {
 			if (axios.isAxiosError(e)) {
 				if (e.status === StoreResponseCodes.STORE_NOT_FOUND) {
