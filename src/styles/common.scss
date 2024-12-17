@@ -195,7 +195,12 @@ $lilian: #efcefa;
 	}
 }
 
-@mixin show-few-lines-with-no-overflow($font-size, $lines-count, $line-height) {
+@mixin show-few-lines-with-no-overflow(
+	$font-size,
+	$lines-count,
+	$line-height,
+	$break-type: break-all
+) {
 	font-size: $font-size;
 	display: -webkit-box;
 	-webkit-box-orient: vertical;
@@ -204,7 +209,7 @@ $lilian: #efcefa;
 	text-overflow: ellipsis;
 	height: $line-height * $lines-count;
 	line-height: $line-height;
-	word-break: break-all;
+	word-break: $break-type;
 	text-align: start;
 }
 

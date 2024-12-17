@@ -17,7 +17,7 @@ import RegisterConfirmation from './components/register/RegistorConfirmation';
 import StoreCreationContainer from './components/store/creation/StoreCreationContainer';
 import StoreHeaderContainer from './components/header/StoreHeaderContainer';
 import StoreContainer from './components/store/StoreContainer';
-import { useStoreStorage } from './zustand/StoreStorage';
+import { SHOP_NOT_FOUND_ERROR_MSG, useStoreStorage } from './zustand/StoreStorage';
 import Preloader from './components/assets/preloader/Preloader';
 import Modal from './components/assets/modal/Modal';
 import InvoiceCard from './components/store/cards/InvoiceCard';
@@ -196,7 +196,16 @@ type WithStoreHeaderProps = {
 
 const WithStoreHeader: React.FC<WithStoreHeaderProps> = ({ children }) => {
 	const { storeId } = useParams() as { storeId: string };
-	const { loadLogo, logo } = useStoreStorage();
+	const {
+		loadLogo,
+		logo,
+		getInvoice,
+		getTgInfo,
+		getTgSubscribed,
+		tgData,
+		invoice,
+		tgIsSubscribed,
+	} = useStoreStorage();
 	const navigate = useNavigate();
 
 	const [modalIsActive, setModalIsActive] = useState(false);
@@ -205,15 +214,37 @@ const WithStoreHeader: React.FC<WithStoreHeaderProps> = ({ children }) => {
 		setModalIsActive(true);
 	};
 
+	const loadFunc = async () => {
+		try {
+			await getInvoice(storeId);
+		} catch (e) {
+			const error = e as Error;
+			if (error.message === SHOP_NOT_FOUND_ERROR_MSG) {
+				navigate('/404');
+			}
+
+			navigate('/500');
+		}
+
+		Promise.all([loadLogo(storeId), getTgSubscribed(storeId), getTgInfo(storeId)])
+			.then()
+			.catch((e) => {
+				const error = e as Error;
+				if (error.message === SHOP_NOT_FOUND_ERROR_MSG) {
+					navigate('/404');
+				}
+
+				navigate('/500');
+			});
+	};
+
 	useEffect(() => {
-		loadLogo(storeId)
-			.then(() => ({}))
-			.catch(() => navigate('/404'));
-	}, [storeId, logo, loadLogo, navigate]);
+		loadFunc().then();
+	}, [storeId, loadLogo, navigate]);
 
 	if (!logo) {
 		return (
-			<div className={style.loading}>
+			<div className={style.loading + ' ' + style.storeHeaderPadding}>
 				<Preloader />
 			</div>
 		);
@@ -225,12 +256,10 @@ const WithStoreHeader: React.FC<WithStoreHeaderProps> = ({ children }) => {
 			{children}
 			<Modal active={modalIsActive} setActive={setModalIsActive}>
 				<InvoiceCard
-					vkCommentCost={1000}
-					tgBoostCost={100}
-					tgCommentCost={400}
-					tgReactionCost={400}
-					vkLikeCost={100022}
-					invoiceValue={12000}
+					tgBoostCost={tgData?.perBoostPoints}
+					tgCommentCost={tgData?.perCommentPoints}
+					tgIsSubscribed={tgIsSubscribed}
+					invoiceValue={invoice ?? 0}
 				/>
 			</Modal>
 		</div>

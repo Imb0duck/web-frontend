@@ -1,5 +1,5 @@
 /* eslint-disable */
-/* tslint:disable */
+/* tslint: disable */
 /*
  * ---------------------------------------------------------------
  * ## THIS FILE WAS GENERATED VIA SWAGGER-TYPESCRIPT-API        ##
@@ -69,7 +69,7 @@ export interface DetailResponse {
 export interface ActivitySubscriptionBody {
 	/**
 	 * Telegram user ID of the subscriber
-	 * @format int32
+	 * @format int64
 	 * @example 987654321
 	 */
 	tgUserId?: number;
@@ -144,6 +144,14 @@ export interface ResponseStoreExchangeRate {
 	perBoostPoints: number;
 }
 
+export interface IsSubscribeResponse {
+	/**
+	 * True if user is subscribed to given channel.
+	 * @example true
+	 */
+	isSubscribe: boolean;
+}
+
 import type {
 	AxiosInstance,
 	AxiosRequestConfig,
@@ -202,10 +210,7 @@ export class HttpClient<SecurityDataType = unknown> {
 		format,
 		...axiosConfig
 	}: ApiConfig<SecurityDataType> = {}) {
-		this.instance = axios.create({
-			...axiosConfig,
-			baseURL: axiosConfig.baseURL || 'http://127.0.0.1:8080',
-		});
+		this.instance = axios.create({ ...axiosConfig, baseURL: axiosConfig.baseURL || '' });
 		this.secure = secure;
 		this.format = format;
 		this.securityWorker = securityWorker;
@@ -304,7 +309,6 @@ export class HttpClient<SecurityDataType = unknown> {
 /**
  * @title Fanflow TG Store API
  * @version 1.0.0
- * @baseUrl http://127.0.0.1:8080
  *
  * API for managing a store linked to a blogger, tracking user engagement, and awarding FanfCoin. Token always valid, because api gateway proxy token through auth/validate
  */
@@ -390,7 +394,7 @@ export class TgApi<SecurityDataType extends unknown> {
 		 * @tags activity-controller
 		 * @name DeleteChannelSubscription
 		 * @summary Unsubscribe from TG channel activity updates
-		 * @request POST:/tg/activity/{storeId}/unsubscribe
+		 * @request POST:/tg/activity/{store_id}/unsubscribe
 		 * @secure
 		 */
 		deleteChannelSubscription: (storeId: string, params: RequestParams = {}) =>
@@ -403,12 +407,30 @@ export class TgApi<SecurityDataType extends unknown> {
 			}),
 
 		/**
+		 * @description Allows to get user subscribe status for a store
+		 *
+		 * @tags activity-controller
+		 * @name IsSubscribe
+		 * @summary Get subscribe status for store_id
+		 * @request GET:/tg/activity/{store_id}/subscribe
+		 * @secure
+		 */
+		isSubscribe: (storeId: string, params: RequestParams = {}) =>
+			this.http.request<IsSubscribeResponse, DetailResponse>({
+				path: `/tg/activity/${storeId}/subscribe`,
+				method: 'GET',
+				secure: true,
+				format: 'json',
+				...params,
+			}),
+
+		/**
 		 * @description Allows a user to subscribe to activity updates for a specific store
 		 *
 		 * @tags activity-controller
 		 * @name AddChannelSubscription
 		 * @summary Subscribe to TG channel activity updates
-		 * @request POST:/tg/activity/{storeId}/subscribe
+		 * @request POST:/tg/activity/{store_id}/subscribe
 		 * @secure
 		 */
 		addChannelSubscription: (
@@ -432,14 +454,12 @@ export class TgApi<SecurityDataType extends unknown> {
 		 * @tags activity-controller
 		 * @name GetStoreExchangeRates
 		 * @summary Get Info about exchange rates on specific store
-		 * @request GET:/tg/activity/{storeId}
-		 * @secure
+		 * @request GET:/tg/activity/{store_id}
 		 */
 		getStoreExchangeRates: (storeId: string, params: RequestParams = {}) =>
 			this.http.request<ResponseStoreExchangeRate, DetailResponse>({
 				path: `/tg/activity/${storeId}`,
 				method: 'GET',
-				secure: true,
 				format: 'json',
 				...params,
 			}),

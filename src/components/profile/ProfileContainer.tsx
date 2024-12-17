@@ -18,16 +18,12 @@ const ProfileContainer: React.FC = () => {
 		vkLogout,
 		requestedSeller,
 		requestSellerRights,
+		loadUserData,
 	} = useUserStorage();
 	const navigator = useNavigate();
 	useEffect(() => {
 		if (userData == null) {
-			userApi.users
-				.getMeInfo()
-				.then((response) => {
-					setUserData(response.data);
-				})
-				.catch(() => ({}));
+			loadUserData().then(() => ({}));
 		}
 	}, [setUserData, userData]);
 
