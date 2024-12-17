@@ -1,5 +1,5 @@
 /* eslint-disable */
-/* tslint:disable */
+/* tslint: disable */
 /*
  * ---------------------------------------------------------------
  * ## THIS FILE WAS GENERATED VIA SWAGGER-TYPESCRIPT-API        ##
@@ -8,6 +8,12 @@
  * ## SOURCE: https://github.com/acacode/swagger-typescript-api ##
  * ---------------------------------------------------------------
  */
+
+/** CreateUserSellerRequestModel */
+export interface CreateUserSellerRequestModel {
+	/** Comment */
+	comment?: string | null;
+}
 
 /** HTTPValidationError */
 export interface HTTPValidationError {
@@ -23,6 +29,15 @@ export interface NewPasswordRequestModel {
 	 * @maxLength 64
 	 */
 	newPassword: string;
+}
+
+/** ReturnCreateUserSellerRequestModel */
+export interface ReturnCreateUserSellerRequestModel {
+	/**
+	 * Id
+	 * @format uuid4
+	 */
+	id: string;
 }
 
 /** ReturnDetailModel */
@@ -50,6 +65,13 @@ export interface ReturnFoundUserModel {
 	 * @format uuid4
 	 */
 	userId: string;
+}
+
+/** SellerRequestStatus */
+export enum SellerRequestStatus {
+	NoData = 'no_data',
+	Requested = 'requested',
+	Rejected = 'rejected',
 }
 
 /** TgIdUpdateModel */
@@ -125,6 +147,8 @@ export interface UserInfoModel {
 	 * @maxLength 30
 	 */
 	lastName: string;
+	/** Status of the request */
+	sellerRequestStatus: SellerRequestStatus;
 	/** Tg Id */
 	tgId: number | null;
 	/**
@@ -436,7 +460,7 @@ export class UserApi<SecurityDataType extends unknown> {
 		 * @tags internal
 		 * @name GetFindVerifiedUserById
 		 * @summary Find Verified User By Id
-		 * @request GET:/users/find/{userId}
+		 * @request GET:/users/find/{user_id}
 		 */
 		getFindVerifiedUserById: (userId: string, params: RequestParams = {}) =>
 			this.http.request<ReturnFoundUserByIdModel, ReturnDetailModel | HTTPValidationError>({
@@ -504,6 +528,29 @@ export class UserApi<SecurityDataType extends unknown> {
 				path: `/users/reset-password/${code}`,
 				method: 'POST',
 				body: data,
+				type: ContentType.Json,
+				format: 'json',
+				...params,
+			}),
+
+		/**
+		 * @description Create a request to the admin for becoming a seller.This request will initiate the process of verifying and approving the user's seller status
+		 *
+		 * @tags seller status
+		 * @name PostSellerStatus
+		 * @summary Request Seller Status
+		 * @request POST:/users/seller-status
+		 * @secure
+		 */
+		postSellerStatus: (data: CreateUserSellerRequestModel, params: RequestParams = {}) =>
+			this.http.request<
+				ReturnCreateUserSellerRequestModel,
+				ReturnDetailModel | HTTPValidationError
+			>({
+				path: `/users/seller-status`,
+				method: 'POST',
+				body: data,
+				secure: true,
 				type: ContentType.Json,
 				format: 'json',
 				...params,

@@ -1,5 +1,5 @@
 /* eslint-disable */
-/* tslint:disable */
+/* tslint: disable */
 /*
  * ---------------------------------------------------------------
  * ## THIS FILE WAS GENERATED VIA SWAGGER-TYPESCRIPT-API        ##
@@ -13,8 +13,6 @@ export interface LogoUpdatedResponse {
 	/**
 	 * Logo image
 	 * @format uri
-	 * @minLength 1
-	 * @maxLength 2083
 	 * @example "https://i.pinimg.com/736x/5a/38/a6/5a38a6077eb3115b5ab1da7825d80032.jpg"
 	 */
 	logoUrl: string;
@@ -36,15 +34,11 @@ export interface StoreCreatedResponse {
 export interface CreateStoreModel {
 	/**
 	 * Title of the store
-	 * @minLength 2
-	 * @maxLength 32
 	 * @example "Store title"
 	 */
 	title: string;
 	/**
 	 * Description of the store
-	 * @minLength 0
-	 * @maxLength 600
 	 * @example "Store description"
 	 */
 	description: string;
@@ -62,15 +56,11 @@ export interface ProductCreatedResponse {
 export interface Characteristic {
 	/**
 	 * Name of the characteristic
-	 * @minLength 0
-	 * @maxLength 64
 	 * @example "Characteristic name"
 	 */
 	name: string;
 	/**
 	 * Value of the characteristic
-	 * @minLength 0
-	 * @maxLength 32
 	 * @example "Characteristic nam value"
 	 */
 	value: string;
@@ -79,45 +69,32 @@ export interface Characteristic {
 export interface CreateProductModel {
 	/**
 	 * Title of the product
-	 * @minLength 1
-	 * @maxLength 128
 	 * @example "Product title"
 	 */
 	title: string;
 	/**
 	 * Description of the product
-	 * @minLength 0
-	 * @maxLength 4096
 	 * @example "Product description"
 	 */
 	description: string;
 	/**
 	 * Price of the product in kopecks
 	 * @format int32
-	 * @max 999999999
 	 * @example 100000
 	 */
 	price: number;
-	/**
-	 * Characteristics of the product
-	 * @maxItems 128
-	 * @minItems 0
-	 */
+	/** Characteristics of the product */
 	characteristics: Characteristic[];
 }
 
 export interface UpdateStoreModel {
 	/**
 	 * Title of the store
-	 * @minLength 2
-	 * @maxLength 32
 	 * @example "Store title"
 	 */
 	title?: string;
 	/**
 	 * Description of the store
-	 * @minLength 0
-	 * @maxLength 600
 	 * @example "Store description"
 	 */
 	description?: string;
@@ -126,30 +103,21 @@ export interface UpdateStoreModel {
 export interface UpdateProductModel {
 	/**
 	 * Title of the product
-	 * @minLength 1
-	 * @maxLength 128
 	 * @example "Product title"
 	 */
 	title?: string;
 	/**
 	 * Description of the product
-	 * @minLength 0
-	 * @maxLength 4096
 	 * @example "Product description"
 	 */
 	description?: string;
 	/**
 	 * Price of the product in kopecks
 	 * @format int32
-	 * @max 999999999
 	 * @example 100000
 	 */
 	price?: number;
-	/**
-	 * Characteristics of the product
-	 * @maxItems 128
-	 * @minItems 0
-	 */
+	/** Characteristics of the product */
 	characteristics?: Characteristic[];
 }
 
@@ -167,30 +135,27 @@ export interface StoreShortInfo {
 	/**
 	 * Logo image of the store
 	 * @format uri
-	 * @minLength 1
-	 * @maxLength 2083
 	 * @example "https://i.pinimg.com/736x/5a/38/a6/5a38a6077eb3115b5ab1da7825d80032.jpg"
 	 */
 	logoUrl?: string;
+}
+
+export interface IsOwnerResponse {
 	/**
-	 * Id of the store owner (UUID4)
-	 * @example "1522fd63-32d3-471c-9aa1-764e96dc0ef5"
+	 * Is the user the owner of the store
+	 * @example true
 	 */
-	ownerId: string;
+	owner: boolean;
 }
 
 export interface StoreFullInfo {
 	/**
 	 * Title of the store
-	 * @minLength 2
-	 * @maxLength 32
 	 * @example "Store title"
 	 */
 	title: string;
 	/**
 	 * Description of the store
-	 * @minLength 0
-	 * @maxLength 600
 	 * @example "Store description"
 	 */
 	description: string;
@@ -202,30 +167,28 @@ export interface StoreFullInfo {
 	/**
 	 * Logo image of the store
 	 * @format uri
-	 * @minLength 1
-	 * @maxLength 2083
 	 * @example "https://i.pinimg.com/736x/5a/38/a6/5a38a6077eb3115b5ab1da7825d80032.jpg"
 	 */
 	logoUrl?: string;
+}
+
+export interface StoreIdModel {
 	/**
-	 * Id of the store owner (UUID4)
-	 * @example "1522fd63-32d3-471c-9aa1-764e96dc0ef5"
+	 * Id of the store
+	 * @example "507f1f77bcf86cd799439044"
 	 */
-	ownerId: string;
+	storeId: string;
 }
 
 export interface ProductShortInfo {
 	/**
 	 * Title of the product
-	 * @minLength 1
-	 * @maxLength 128
 	 * @example "Product title"
 	 */
 	title: string;
 	/**
 	 * Price of the product in kopecks
 	 * @format int32
-	 * @max 999999999
 	 * @example 100000
 	 */
 	price: number;
@@ -237,8 +200,6 @@ export interface ProductShortInfo {
 	/**
 	 * Image of the product
 	 * @format uri
-	 * @minLength 1
-	 * @maxLength 2083
 	 * @example "https://i.pinimg.com/736x/5a/38/a6/5a38a6077eb3115b5ab1da7825d80032.jpg"
 	 */
 	logoUrl?: string;
@@ -247,30 +208,21 @@ export interface ProductShortInfo {
 export interface ProductFullInfo {
 	/**
 	 * Title of the product
-	 * @minLength 1
-	 * @maxLength 128
 	 * @example "Product title"
 	 */
 	title: string;
 	/**
 	 * Description of the product
-	 * @minLength 0
-	 * @maxLength 4096
 	 * @example "Product description"
 	 */
 	description: string;
 	/**
 	 * Price of the product in kopecks
 	 * @format int32
-	 * @max 999999999
 	 * @example 100000
 	 */
 	price: number;
-	/**
-	 * Characteristics of the product
-	 * @maxItems 128
-	 * @minItems 0
-	 */
+	/** Characteristics of the product */
 	characteristics: Characteristic[];
 	/**
 	 * Id of the product
@@ -280,8 +232,6 @@ export interface ProductFullInfo {
 	/**
 	 * Image of the product
 	 * @format uri
-	 * @minLength 1
-	 * @maxLength 2083
 	 * @example "https://i.pinimg.com/736x/5a/38/a6/5a38a6077eb3115b5ab1da7825d80032.jpg"
 	 */
 	logoUrl?: string;
@@ -352,7 +302,7 @@ export class HttpClient<SecurityDataType = unknown> {
 	}: ApiConfig<SecurityDataType> = {}) {
 		this.instance = axios.create({
 			...axiosConfig,
-			baseURL: axiosConfig.baseURL || 'http://localhost:8000',
+			baseURL: axiosConfig.baseURL || 'http://localhost: 8000',
 		});
 		this.secure = secure;
 		this.format = format;
@@ -452,7 +402,7 @@ export class HttpClient<SecurityDataType = unknown> {
 /**
  * @title OpenAPI definition
  * @version v0
- * @baseUrl http://localhost:8000
+ * @baseUrl http://localhost: 8000
  */
 export class StoreApi<SecurityDataType extends unknown> {
 	http: HttpClient<SecurityDataType>;
@@ -468,21 +418,21 @@ export class StoreApi<SecurityDataType extends unknown> {
 		 * @tags Stores
 		 * @name UpdateStoreLogo
 		 * @summary Update Store Logo
-		 * @request PUT:/stores/{storeId}/logo
+		 * @request PUT:/stores/{store_id}/logo
 		 * @secure
 		 */
 		updateStoreLogo: (
 			storeId: string,
 			data: {
 				/**
-				 * The logo image file (PNG or JPEG) - max 10MB
+				 * The logo image file (PNG, JPEG, SVG or WEBP) - max 10MB
 				 * @format binary
 				 */
 				logo: File;
 			},
 			params: RequestParams = {},
 		) =>
-			this.http.request<LogoUpdatedResponse, void | DetailResponse>({
+			this.http.request<LogoUpdatedResponse, DetailResponse>({
 				path: `/stores/${storeId}/logo`,
 				method: 'PUT',
 				body: data,
@@ -504,12 +454,6 @@ export class StoreApi<SecurityDataType extends unknown> {
 			query?: {
 				/** @example "Store name" */
 				search?: string;
-				/**
-				 * Search only for stores with logos
-				 * @default "true"
-				 * @example true
-				 */
-				requireLogo?: string;
 			},
 			params: RequestParams = {},
 		) =>
@@ -531,7 +475,7 @@ export class StoreApi<SecurityDataType extends unknown> {
 		 * @secure
 		 */
 		createStore: (data: CreateStoreModel, params: RequestParams = {}) =>
-			this.http.request<StoreCreatedResponse, void | DetailResponse>({
+			this.http.request<StoreCreatedResponse, DetailResponse>({
 				path: `/stores`,
 				method: 'POST',
 				body: data,
@@ -547,11 +491,11 @@ export class StoreApi<SecurityDataType extends unknown> {
 		 * @tags Stores
 		 * @name UpdateStore
 		 * @summary Update Store
-		 * @request PATCH:/stores/{storeId}
+		 * @request PATCH:/stores/{store_id}
 		 * @secure
 		 */
 		updateStore: (storeId: string, data: UpdateStoreModel, params: RequestParams = {}) =>
-			this.http.request<DetailResponse[], void | DetailResponse>({
+			this.http.request<DetailResponse, DetailResponse>({
 				path: `/stores/${storeId}`,
 				method: 'PATCH',
 				body: data,
@@ -567,7 +511,7 @@ export class StoreApi<SecurityDataType extends unknown> {
 		 * @tags Stores
 		 * @name GetStoreInfoShort
 		 * @summary Get Store Short Info
-		 * @request GET:/stores/{storeId}/short
+		 * @request GET:/stores/{store_id}/short
 		 */
 		getStoreInfoShort: (storeId: string, params: RequestParams = {}) =>
 			this.http.request<StoreShortInfo, DetailResponse>({
@@ -581,12 +525,54 @@ export class StoreApi<SecurityDataType extends unknown> {
 		 * No description
 		 *
 		 * @tags Stores
+		 * @name IsStoreOwner
+		 * @summary Is Store Owner
+		 * @request GET:/stores/{store_id}/is-owner
+		 * @secure
+		 */
+		isStoreOwner: (storeId: string, params: RequestParams = {}) =>
+			this.http.request<IsOwnerResponse, DetailResponse>({
+				path: `/stores/${storeId}/is-owner`,
+				method: 'GET',
+				secure: true,
+				format: 'json',
+				...params,
+			}),
+
+		/**
+		 * No description
+		 *
+		 * @tags Internal
+		 * @name IsStoreOwnerByUserId
+		 * @summary Is Store Owner By User Id
+		 * @request GET:/stores/{store_id}/is-owner-by-user-id
+		 */
+		isStoreOwnerByUserId: (
+			storeId: string,
+			query: {
+				/** @example "1522fd63-32d3-471c-9aa1-764e96dc0ef5" */
+				userId: string;
+			},
+			params: RequestParams = {},
+		) =>
+			this.http.request<IsOwnerResponse, DetailResponse>({
+				path: `/stores/${storeId}/is-owner-by-user-id`,
+				method: 'GET',
+				query: query,
+				format: 'json',
+				...params,
+			}),
+
+		/**
+		 * No description
+		 *
+		 * @tags Stores
 		 * @name GetStoreInfoFull
 		 * @summary Get Store Full Info
-		 * @request GET:/stores/{storeId}/full
+		 * @request GET:/stores/{store_id}/full
 		 */
 		getStoreInfoFull: (storeId: string, params: RequestParams = {}) =>
-			this.http.request<StoreFullInfo, void | DetailResponse>({
+			this.http.request<StoreFullInfo, DetailResponse>({
 				path: `/stores/${storeId}/full`,
 				method: 'GET',
 				format: 'json',
@@ -602,22 +588,34 @@ export class StoreApi<SecurityDataType extends unknown> {
 		 * @request GET:/stores/my
 		 * @secure
 		 */
-		getMyStores: (
-			query?: {
-				/**
-				 * Search only for stores with logos
-				 * @default "true"
-				 * @example true
-				 */
-				requireLogo?: string;
-			},
-			params: RequestParams = {},
-		) =>
+		getMyStores: (params: RequestParams = {}) =>
 			this.http.request<StoreShortInfo[], DetailResponse>({
 				path: `/stores/my`,
 				method: 'GET',
-				query: query,
 				secure: true,
+				format: 'json',
+				...params,
+			}),
+
+		/**
+		 * No description
+		 *
+		 * @tags Internal
+		 * @name StoresListByUserId
+		 * @summary Stores List By User Id
+		 * @request GET:/stores/by-owner-id
+		 */
+		storesListByUserId: (
+			query: {
+				/** @example "1522fd63-32d3-471c-9aa1-764e96dc0ef5" */
+				userId: string;
+			},
+			params: RequestParams = {},
+		) =>
+			this.http.request<StoreIdModel[], any>({
+				path: `/stores/by-owner-id`,
+				method: 'GET',
+				query: query,
 				format: 'json',
 				...params,
 			}),
@@ -629,21 +627,21 @@ export class StoreApi<SecurityDataType extends unknown> {
 		 * @tags Products
 		 * @name UpdateProductLogo
 		 * @summary Update Product Logo
-		 * @request PUT:/products/{productId}/logo
+		 * @request PUT:/products/{product_id}/logo
 		 * @secure
 		 */
 		updateProductLogo: (
 			productId: string,
 			data: {
 				/**
-				 * The logo image file (PNG or JPEG) - max 10MB
+				 * The logo image file (PNG, JPEG, SVG or WEBP) - max 10MB
 				 * @format binary
 				 */
 				logo: File;
 			},
 			params: RequestParams = {},
 		) =>
-			this.http.request<LogoUpdatedResponse, void | DetailResponse>({
+			this.http.request<LogoUpdatedResponse, DetailResponse>({
 				path: `/products/${productId}/logo`,
 				method: 'PUT',
 				body: data,
@@ -665,12 +663,6 @@ export class StoreApi<SecurityDataType extends unknown> {
 			query: {
 				/** @example "507f1f77bcf86cd799439044" */
 				storeId: string;
-				/**
-				 * Search only for products with logos
-				 * @default "true"
-				 * @example true
-				 */
-				requireLogo?: string;
 			},
 			params: RequestParams = {},
 		) =>
@@ -699,7 +691,7 @@ export class StoreApi<SecurityDataType extends unknown> {
 			data: CreateProductModel,
 			params: RequestParams = {},
 		) =>
-			this.http.request<ProductCreatedResponse, void | DetailResponse>({
+			this.http.request<ProductCreatedResponse, DetailResponse>({
 				path: `/products`,
 				method: 'POST',
 				query: query,
@@ -716,11 +708,11 @@ export class StoreApi<SecurityDataType extends unknown> {
 		 * @tags Products
 		 * @name UpdateProduct
 		 * @summary Update Product
-		 * @request PATCH:/products/{productId}
+		 * @request PATCH:/products/{product_id}
 		 * @secure
 		 */
 		updateProduct: (productId: string, data: UpdateProductModel, params: RequestParams = {}) =>
-			this.http.request<DetailResponse, void | DetailResponse>({
+			this.http.request<DetailResponse, DetailResponse>({
 				path: `/products/${productId}`,
 				method: 'PATCH',
 				body: data,
@@ -736,7 +728,7 @@ export class StoreApi<SecurityDataType extends unknown> {
 		 * @tags Products
 		 * @name GetProductInfoShort
 		 * @summary Get Product Short Info
-		 * @request GET:/products/{productId}/short
+		 * @request GET:/products/{product_id}/short
 		 */
 		getProductInfoShort: (productId: string, params: RequestParams = {}) =>
 			this.http.request<ProductShortInfo, DetailResponse>({
@@ -752,7 +744,7 @@ export class StoreApi<SecurityDataType extends unknown> {
 		 * @tags Products
 		 * @name GetProductInfoFull
 		 * @summary Get Product Full Info
-		 * @request GET:/products/{productId}/full
+		 * @request GET:/products/{product_id}/full
 		 */
 		getProductInfoFull: (productId: string, params: RequestParams = {}) =>
 			this.http.request<ProductFullInfo, DetailResponse>({

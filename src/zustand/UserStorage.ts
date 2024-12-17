@@ -1,7 +1,7 @@
 import { create } from 'zustand/react';
 import { UserInfoModel } from '../api/UserApi';
 import { produce } from 'immer';
-import { DEFAULT_ERROR_MESSAGE, userApi, UserResponseCodes } from '../api/API';
+import { DEFAULT_ERROR_MESSAGE, userApi, userApiNoRedirect, UserResponseCodes } from '../api/API';
 import axios from 'axios';
 
 interface UserStorage {
@@ -9,6 +9,8 @@ interface UserStorage {
 	userData: UserInfoModel | null;
 	setUserData: (data: UserInfoModel) => void;
 	clearUserData: () => void;
+	loadUserData: () => Promise<void>;
+	loadUserDataNoRedirect: () => Promise<void>;
 	telegramLogin: (telegramId: number) => Promise<string | null>;
 	vkLogin: (telegramId: number) => Promise<string | null>;
 	telegramLogout: () => Promise<void>;
@@ -143,5 +145,23 @@ export const useUserStorage = create<UserStorage>()((set) => ({
 		console.log(text);
 		// ----- API REQUEST ----- \\
 		set((state) => ({ ...state, requestedSeller: true }));
+	},
+
+	loadUserData: async () => {
+		try {
+			const response = await userApi.users.getMeInfo();
+			set((state) => ({ ...state, userData: response.data }));
+		} catch (ignored) {
+			/* empty */
+		}
+	},
+
+	loadUserDataNoRedirect: async () => {
+		try {
+			const response = await userApiNoRedirect.users.getMeInfo();
+			set((state) => ({ ...state, userData: response.data }));
+		} catch (ignored) {
+			/* empty */
+		}
 	},
 }));
