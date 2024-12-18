@@ -295,9 +295,9 @@ const TgForm: React.FC<TgFormPropsType> = ({ formikRef }) => {
 		() => ({
 			tgChatId: '' as unknown as number,
 			tgChannelId: '' as unknown as number,
-			commentTimeWait: 1,
+			commentTimeWait: 0,
 			perCommentPoints: 1,
-			boostTimeWait: 1,
+			boostTimeWait: 0,
 			perBoostPoints: 1,
 		}),
 		[],
@@ -402,9 +402,9 @@ const VkForm: React.FC<VkFormPropsType> = ({ formikRef }) => {
 	const vkDefaultValues = useMemo(
 		() => ({
 			vkToken: '',
-			commentTimeWait: 1,
+			commentTimeWait: 0,
 			perCommentPoints: 0.1,
-			likeTimeWait: 1,
+			likeTimeWait: 0,
 			perLikePoints: 0.1,
 		}),
 		[],
