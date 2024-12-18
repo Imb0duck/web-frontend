@@ -3,11 +3,10 @@ import ProductGrid from './product/ProductGrid';
 import style from './Order.module.scss';
 import LoginOrProfile from '../header/templates/LoginOrProfile';
 import MainHeaderContainer from '../header/MainHeaderContainer';
-import { OrderInfoModel } from '../../api/OrderApi';
+import { SingleOrderInfoModel } from '../../api/OrderApi';
 
 interface OrderProps {
-	order: OrderInfoModel;
-	role: 'buyer' | 'seller';
+	order: SingleOrderInfoModel;
 	storeName: string;
 	isAuth: boolean;
 	onProfileClick: () => void;
@@ -18,7 +17,6 @@ interface OrderProps {
 
 const Order: React.FC<OrderProps> = ({
 	order,
-	role,
 	storeName,
 	isAuth,
 	onProfileClick,
@@ -54,7 +52,7 @@ const Order: React.FC<OrderProps> = ({
 				<MainHeaderContainer content={headerContent} />
 			</header>
 			<div className={style.wrapper}>
-				{role === 'buyer' && (
+				{!order.isSeller && (
 					<>
 						<h2>{storeName}</h2>
 						{['created', 'assembly'].includes(order.status) && (
@@ -83,7 +81,7 @@ const Order: React.FC<OrderProps> = ({
 					</>
 				)}
 
-				{role === 'seller' && (
+				{order.isSeller && (
 					<>
 						{order.status === 'created' && (
 							<>
@@ -94,6 +92,17 @@ const Order: React.FC<OrderProps> = ({
 						{order.status === 'assembly' && (
 							<>
 								<button onClick={onProceedOrder}>Отправить</button>
+								<button onClick={onCancelOrder}>Отменить заказ</button>
+							</>
+						)}
+						{order.status === 'on_the_way' && (
+							<>
+								<button onClick={onProceedOrder}>Известить о доставке</button>
+								<button onClick={onCancelOrder}>Отменить заказ</button>
+							</>
+						)}
+						{order.status === 'awaiting_receipt' && (
+							<>
 								<button onClick={onCancelOrder}>Отменить заказ</button>
 							</>
 						)}

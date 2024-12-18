@@ -12,7 +12,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
 	return (
 		<div className={style.productCard}>
 			<div className={style.imageFrame}>
-				<img src={product.logoUrl || noLogo} onError={logoFallback} alt={product.title} />
+				<img src={product.logoUrl ?? noLogo} onError={logoFallback} alt={product.title} />
 			</div>
 			<div className={style.textWrapper}>
 				<p className={style.productPrice}>
