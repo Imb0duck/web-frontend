@@ -84,7 +84,7 @@ const Profile: React.FC<PropsType> = ({
 							status={order.orderDetails.status}
 							price={order.orderDetails.totalPrice}
 							products={order.orderDetails.products}
-							statusGot={null}
+							gotDate={null}
 							shopId={order.orderDetails.storeId}
 						/>
 					</div>
@@ -104,7 +104,7 @@ const Profile: React.FC<PropsType> = ({
 							status={order.orderDetails.status}
 							price={order.orderDetails.totalPrice}
 							products={order.orderDetails.products}
-							statusGot={null}
+							gotDate={order.orderDetails.orderReceptionTimestamp}
 							shopId={order.orderDetails.storeId}
 						/>
 					</div>
