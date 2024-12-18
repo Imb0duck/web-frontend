@@ -3,6 +3,8 @@ import style from './Profile.module.scss';
 import UserData, { SocNetworkType } from './data/userdata/UserData';
 import OrderCard from './data/order/OrderCard';
 import { UserCardDataType } from './data/userdata/cards/UserCard';
+import { OrderInfoType } from '../../zustand/UserStorage';
+import noLogo from '../../assets/no-logo.svg';
 
 type PropsType = {
 	userData: UserCardDataType;
@@ -12,6 +14,10 @@ type PropsType = {
 	requestSellerRights: (text: string) => Promise<void>;
 	tgData: SocNetworkType;
 	vkData: SocNetworkType;
+	onViewOrdersClick: () => void;
+	onStoreClick: () => void;
+	userActiveOrders: Array<OrderInfoType>;
+	userArchiveOrders: Array<OrderInfoType>;
 };
 
 const Profile: React.FC<PropsType> = ({
@@ -22,25 +28,11 @@ const Profile: React.FC<PropsType> = ({
 	onEditProfileClick,
 	tgData,
 	vkData,
+	onViewOrdersClick,
+	onStoreClick,
+	userArchiveOrders,
+	userActiveOrders,
 }) => {
-	const pseudoOrderEP = [
-		{
-			orderNumber: '672997-78f888-3054bf-b28b7d',
-			shopName: 'А4 Super shop',
-			date: '11 ноября 2024',
-			status: 'В пути',
-			statusGot: null,
-			shopLogo:
-				'https://pikuco.ru/upload/test_stable/8e2/8e20ddff2efc7971be74102d34e7d4b7.webp',
-			products: [
-				'https://ae04.alicdn.com/kf/S95621fde00864585a561b6ec41840b49l.jpg',
-				'https://sun9-57.userapi.com/impf/c848524/v848524362/c869b/-sSZxmqdhiI.jpg' +
-					'?size=1920x1080&quality=96&sign=b67107a2b449086463fd30cfb6f39504&type=album',
-			],
-			price: '9320',
-		},
-	];
-
 	const pseudoArchiveOrderEP = [
 		{
 			orderNumber: '672997-78f888-3054bf-b28b7d',
@@ -73,26 +65,48 @@ const Profile: React.FC<PropsType> = ({
 					requestSellerRights={requestSellerRights}
 					onEditProfileClick={onEditProfileClick}
 					userData={userData}
+					onViewOrdersClick={onViewOrdersClick}
+					onStoreClick={onStoreClick}
 				/>
 				<div className={style.ordersHeader}>Заказы</div>
 
-				{pseudoOrderEP.length > 0 && (
+				{userActiveOrders.length > 0 && (
 					<div className={style.activeOrdersHeader}>Активные</div>
 				)}
 
-				{pseudoOrderEP.map((order, id) => (
+				{userActiveOrders.map((order, id) => (
 					<div className={style.cardWrapper} key={id}>
-						<OrderCard {...order} />
+						<OrderCard
+							orderNumber={order.orderDetails.orderId}
+							date={order.orderDetails.orderCreationTimestamp}
+							shopLogo={order.logoUrl ?? noLogo}
+							shopName={order.storeName}
+							status={order.orderDetails.status}
+							price={order.orderDetails.totalPrice}
+							products={order.orderDetails.products}
+							statusGot={null}
+							shopId={order.orderDetails.storeId}
+						/>
 					</div>
 				))}
 
-				{pseudoArchiveOrderEP.length > 0 && (
+				{userArchiveOrders.length > 0 && (
 					<div className={style.activeOrdersHeader}>Архив</div>
 				)}
 
-				{pseudoArchiveOrderEP.map((order, id) => (
+				{userArchiveOrders.map((order, id) => (
 					<div className={style.cardWrapper} key={id}>
-						<OrderCard {...order} />
+						<OrderCard
+							orderNumber={order.orderDetails.orderId}
+							date={order.orderDetails.orderCreationTimestamp}
+							shopLogo={order.logoUrl ?? noLogo}
+							shopName={order.storeName}
+							status={order.orderDetails.status}
+							price={order.orderDetails.totalPrice}
+							products={order.orderDetails.products}
+							statusGot={null}
+							shopId={order.orderDetails.storeId}
+						/>
 					</div>
 				))}
 

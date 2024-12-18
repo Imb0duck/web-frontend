@@ -2,7 +2,7 @@ import React from 'react';
 import style from './InvoiceCard.module.scss';
 
 type PropsType = {
-	invoiceValue: number;
+	invoiceValue: number | null;
 	tgCommentCost?: number;
 	tgBoostCost?: number;
 	tgIsSubscribed: boolean;
@@ -14,6 +14,17 @@ const InvoiceCard: React.FC<PropsType> = ({
 	tgBoostCost,
 	tgIsSubscribed,
 }) => {
+	if (!invoiceValue) {
+		return (
+			<div className={style.wrapper}>
+				<div className={style.subscribeText}>
+					Авторизуйтесь, чтобы отслеживать вашу активность
+				</div>
+				<footer />
+			</div>
+		);
+	}
+
 	return (
 		<div className={style.wrapper}>
 			{/*<div className={style.networkBlock}>

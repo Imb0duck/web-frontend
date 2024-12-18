@@ -234,6 +234,8 @@ const WithStoreHeader: React.FC<WithStoreHeaderProps> = ({ children }) => {
 					navigate('/404');
 				}
 
+				console.log(error.message);
+
 				navigate('/500');
 			});
 	};
@@ -259,7 +261,7 @@ const WithStoreHeader: React.FC<WithStoreHeaderProps> = ({ children }) => {
 					tgBoostCost={tgData?.perBoostPoints}
 					tgCommentCost={tgData?.perCommentPoints}
 					tgIsSubscribed={tgIsSubscribed}
-					invoiceValue={invoice ?? 0}
+					invoiceValue={invoice}
 				/>
 			</Modal>
 		</div>

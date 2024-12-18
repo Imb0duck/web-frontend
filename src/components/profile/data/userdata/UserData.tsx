@@ -22,6 +22,8 @@ type PropsType = {
 	requestSellerRights: (text: string) => Promise<void>;
 	onEditProfileClick: () => void;
 	userData: UserCardDataType;
+	onViewOrdersClick: () => void;
+	onStoreClick: () => void;
 };
 
 const UserData: React.FC<PropsType> = ({
@@ -32,6 +34,8 @@ const UserData: React.FC<PropsType> = ({
 	requestedSeller,
 	onEditProfileClick,
 	userData,
+	onViewOrdersClick,
+	onStoreClick,
 }) => {
 	const [requestSellerRightModalActive, setRequestSellerRightModalActive] = useState(false);
 
@@ -63,7 +67,7 @@ const UserData: React.FC<PropsType> = ({
 				{}
 
 				{isSeller ? (
-					<SellerCard />
+					<SellerCard onViewOrdersClick={onViewOrdersClick} onStoreClick={onStoreClick} />
 				) : requestedSeller ? (
 					<RequestedSellerRightsCard />
 				) : (
@@ -92,7 +96,7 @@ const UserData: React.FC<PropsType> = ({
 						)}
 					</div>
 				</div>
-				<div className={style.socNetCard}>
+				{/*<div className={style.socNetCard}>
 					{vkData.id ? (
 						<SocialNetworkCard
 							socNetworkName={'ВКонтакте'}
@@ -105,7 +109,7 @@ const UserData: React.FC<PropsType> = ({
 							login={vkData.login}
 						/>
 					)}
-				</div>
+				</div>*/}
 			</div>
 		</div>
 	);

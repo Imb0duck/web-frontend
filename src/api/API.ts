@@ -9,6 +9,7 @@ import { StoreApi } from './StoreApi';
 import { TgApi } from './TgApi';
 import { VkApi } from './VkApi';
 import { OrderApi } from './OrderApi';
+import { objectToCamel, objectToSnake } from 'ts-case-convert';
 
 export const REFRESH_TOKEN = 'refresh_token';
 export const ACCESS_TOKEN = 'access_token';
@@ -78,7 +79,7 @@ const httpClientNoRedirect = new HttpClient(defaultConfig);
 const responseInterceptor = (client: HttpClient, onFailFunc: () => void) => {
 	client.instance.interceptors.response.use(
 		(response) => {
-			response.data = camelcaseKeys(response.data);
+			response.data = objectToCamel(response.data);
 			return response;
 		},
 		async (error) => {
@@ -126,10 +127,10 @@ const requestInterceptor = (client: HttpClient) => {
 	client.instance.interceptors.request.use(
 		function (config) {
 			if (config.data != undefined && config.headers['Content-Type'] === 'application/json') {
-				config.data = snakecaseKeys(config.data);
+				config.data = objectToSnake(config.data);
 			}
 			if (config.params != undefined) {
-				config.params = snakecaseKeys(config.params);
+				config.params = objectToSnake(config.params);
 			}
 			return config;
 		},
@@ -184,3 +185,9 @@ export const orderApi = new OrderApi(httpClient);
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 export const userApiNoRedirect = new UserApi(httpClientNoRedirect);
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
+export const tgApiNoRedirect = new TgApi(httpClientNoRedirect);
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
+export const orderApiNoRedirect = new OrderApi(httpClientNoRedirect);

@@ -4,15 +4,12 @@ import storeLogo from '../../../../../assets/store.svg';
 import ordersLogo from '../../../../../assets/order-completed.svg';
 import { logoFallback } from '../../../../../utils/utils';
 
-const SellerCard = () => {
-	const onStoreClick = () => {
-		alert('МАГАЗИН');
-	};
+type PropsType = {
+	onViewOrdersClick: () => void;
+	onStoreClick: () => void;
+};
 
-	const onOrdersClick = () => {
-		alert('ЗАКАЗЫ');
-	};
-
+const SellerCard: React.FC<PropsType> = ({ onViewOrdersClick, onStoreClick }) => {
 	return (
 		<div className={style.wrapper}>
 			<div className={style.element} onClick={onStoreClick}>
@@ -21,7 +18,7 @@ const SellerCard = () => {
 					<img src={storeLogo} onError={logoFallback} alt={'store_logo'} />
 				</div>
 			</div>
-			<div className={style.element} onClick={onOrdersClick}>
+			<div className={style.element} onClick={onViewOrdersClick}>
 				<div className={style.text}>Заказы покупателей</div>
 				<div className={style.image}>
 					<img src={ordersLogo} onError={logoFallback} alt={'orders_logo'} />
