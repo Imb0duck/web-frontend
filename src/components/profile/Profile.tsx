@@ -33,27 +33,6 @@ const Profile: React.FC<PropsType> = ({
 	userArchiveOrders,
 	userActiveOrders,
 }) => {
-	const pseudoArchiveOrderEP = [
-		{
-			orderNumber: '672997-78f888-3054bf-b28b7d',
-			shopName: 'WindBerry',
-			date: '9 ноября 2024',
-			status: 'Доставлен',
-			statusGot: '10 ноября 2024',
-			shopLogo:
-				'https://sun9-54.userapi.com/impf/c845217/v845217394/8bf10/ceOeBNcv7qM.jpg' +
-				'?size=1620x2160&quality=96&sign=01851bd3f9595a4a2e6b38734ff71a25&type=album',
-			products: [
-				'https://ae04.alicdn.com/kf/Scce2fcfcdf24471697fda3d40a796ba0w.jpg_480x480.jpg',
-				'https://ih1.redbubble.net/image.2523556309.0401/mug,standard,x1000,right-pad,750x1000,f8f8f8.jpg',
-				'https://ih1.redbubble.net/image.2523556309.0401/mug,standard,x1000,right-pad,750x1000,f8f8f8.jpg',
-				'https://ih1.redbubble.net/image.2523556309.0401/mug,standard,x1000,right-pad,750x1000,f8f8f8.jpg',
-				'https://ih1.redbubble.net/image.2523556309.0401/mug,standard,x1000,right-pad,750x1000,f8f8f8.jpg',
-			],
-			price: '2000',
-		},
-	];
-
 	return (
 		<div className={style.wrapper}>
 			<div className={style.content}>

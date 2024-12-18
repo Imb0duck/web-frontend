@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useOrderStorage } from '../../zustand/OrderStorage';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ACCESS_TOKEN, REFRESH_TOKEN } from '../../api/API';
+import { ACCESS_TOKEN, DEFAULT_ERROR_MESSAGE, REFRESH_TOKEN } from '../../api/API';
 import { toast } from 'react-toastify';
 import style from './Order.module.scss';
 import Preloader from '../assets/preloader/Preloader';
@@ -25,6 +25,9 @@ const OrderContainer: React.FC = () => {
 				.catch((error) => {
 					if (error instanceof Error) {
 						toast.error(error.message);
+						if (error.message !== DEFAULT_ERROR_MESSAGE) {
+							navigator('/404');
+						}
 					}
 				});
 		}
