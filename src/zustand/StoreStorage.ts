@@ -1,5 +1,13 @@
 import { create } from 'zustand/react';
-import { DEFAULT_ERROR_MESSAGE, orderApi, storeApi, StoreResponseCodes, tgApi } from '../api/API';
+import {
+	DEFAULT_ERROR_MESSAGE,
+	orderApi,
+	orderApiNoRedirect,
+	storeApi,
+	StoreResponseCodes,
+	tgApi,
+	tgApiNoRedirect,
+} from '../api/API';
 import { ProductShortInfo, StoreFullInfo, StoreShortInfo } from '../api/StoreApi';
 import axios, { HttpStatusCode } from 'axios';
 import noLogo from '../assets/no-logo.svg';
@@ -109,7 +117,7 @@ export const useStoreStorage = create<StoreStorage>()((set) => ({
 
 	getInvoice: async (storeId: string) => {
 		try {
-			const response = await orderApi.balances.getUserBalance({ storeId });
+			const response = await orderApiNoRedirect.balances.getUserBalance({ storeId });
 			set((state) => ({ ...state, invoice: response.data.balance }));
 		} catch (e) {
 			if (axios.isAxiosError(e)) {
@@ -126,7 +134,7 @@ export const useStoreStorage = create<StoreStorage>()((set) => ({
 
 	getTgSubscribed: async (storeId: string) => {
 		try {
-			const response = await tgApi.tg.isSubscribe(storeId);
+			const response = await tgApiNoRedirect.tg.isSubscribe(storeId);
 			set((state) => ({ ...state, tgIsSubscribed: response.data.isSubscribe }));
 		} catch (e) {
 			if (axios.isAxiosError(e)) {
@@ -136,6 +144,7 @@ export const useStoreStorage = create<StoreStorage>()((set) => ({
 					return;
 				}
 				if (e.status === HttpStatusCode.Unauthorized) {
+					set((state) => ({ ...state, tgIsSubscribed: false }));
 					return;
 				}
 			}
@@ -182,6 +191,7 @@ export const useStoreStorage = create<StoreStorage>()((set) => ({
 			const response = await storeApi.stores.isStoreOwner(storeId);
 			set((state) => ({ ...state, isOwner: response.data.owner }));
 		} catch (ignored) {
+			set((state) => ({ ...state, isOwner: false }));
 			/* empty */
 		}
 	},

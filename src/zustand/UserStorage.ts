@@ -1,15 +1,34 @@
 import { create } from 'zustand/react';
-import { UserInfoModel } from '../api/UserApi';
+import { SellerRequestStatus, UserInfoModel } from '../api/UserApi';
 import { produce } from 'immer';
-import { DEFAULT_ERROR_MESSAGE, userApi, userApiNoRedirect, UserResponseCodes } from '../api/API';
+import {
+	DEFAULT_ERROR_MESSAGE,
+	orderApi,
+	storeApi,
+	userApi,
+	userApiNoRedirect,
+	UserResponseCodes,
+} from '../api/API';
 import axios from 'axios';
+import { StoreShortInfo } from '../api/StoreApi';
+import { OrderInfoModel, UserOrdersModel } from '../api/OrderApi';
+
+export type OrderInfoType = {
+	orderDetails: OrderInfoModel;
+	logoUrl?: string;
+	storeName: string;
+};
 
 interface UserStorage {
-	requestedSeller: boolean;
 	userData: UserInfoModel | null;
+	userStores: Array<StoreShortInfo> | null;
+
+	userActiveOrders: Array<OrderInfoType> | null;
+	userArchiveOrders: Array<OrderInfoType> | null;
+
 	setUserData: (data: UserInfoModel) => void;
 	clearUserData: () => void;
-	loadUserData: () => Promise<void>;
+	loadUserData: () => Promise<UserInfoModel | null>;
 	loadUserDataNoRedirect: () => Promise<void>;
 	telegramLogin: (telegramId: number) => Promise<string | null>;
 	vkLogin: (telegramId: number) => Promise<string | null>;
@@ -22,11 +41,21 @@ interface UserStorage {
 		birthdate: string,
 	) => Promise<string | null>;
 	requestSellerRights: (text: string) => Promise<void>;
+	fetchStores: () => Promise<void>;
+
+	fetchActiveOrders: () => Promise<UserOrdersModel | null>;
+	fetchArchiveOrders: () => Promise<UserOrdersModel | null>;
+	fetchStoreInfo: (storeId: string) => Promise<StoreShortInfo | null>;
+
+	setUserArchiveOrders: (data: Array<OrderInfoType>) => void;
+	setUserActiveOrders: (data: Array<OrderInfoType>) => void;
 }
 
 export const useUserStorage = create<UserStorage>()((set) => ({
-	requestedSeller: false,
 	userData: null,
+	userStores: null,
+	userArchiveOrders: null,
+	userActiveOrders: null,
 
 	setUserData: (data: UserInfoModel) => {
 		set((state) => ({
@@ -140,20 +169,27 @@ export const useUserStorage = create<UserStorage>()((set) => ({
 	},
 
 	requestSellerRights: async (text: string) => {
-		// ----- API REQUEST ----- \\
-		await new Promise((resolve) => setTimeout(resolve, 1000));
-		console.log(text);
-		// ----- API REQUEST ----- \\
-		set((state) => ({ ...state, requestedSeller: true }));
+		try {
+			await userApi.users.postSellerStatus({ comment: text });
+			set(
+				produce((state) => {
+					state.userData.sellerRequestStatus = SellerRequestStatus.Requested;
+				}),
+			);
+		} catch (e) {
+			/* empty */
+		}
 	},
 
 	loadUserData: async () => {
 		try {
 			const response = await userApi.users.getMeInfo();
 			set((state) => ({ ...state, userData: response.data }));
+			return response.data;
 		} catch (ignored) {
 			/* empty */
 		}
+		return null;
 	},
 
 	loadUserDataNoRedirect: async () => {
@@ -163,5 +199,55 @@ export const useUserStorage = create<UserStorage>()((set) => ({
 		} catch (ignored) {
 			/* empty */
 		}
+	},
+
+	fetchStores: async () => {
+		try {
+			const response = await storeApi.stores.getMyStores();
+			set((state) => ({ ...state, userStores: response.data }));
+		} catch (e) {
+			/* empty */
+		}
+	},
+
+	fetchActiveOrders: async () => {
+		try {
+			const response = await orderApi.orders.getActiveOrders({
+				orderedFrom: false,
+				productLimit: 5,
+			});
+			return response.data;
+		} catch (ignored) {
+			return null;
+		}
+	},
+
+	fetchArchiveOrders: async () => {
+		try {
+			const response = await orderApi.orders.getArchiveOrders({
+				orderedFrom: false,
+				productLimit: 5,
+			});
+			return response.data;
+		} catch (ignored) {
+			return null;
+		}
+	},
+
+	fetchStoreInfo: async (storeId: string) => {
+		try {
+			const response = await storeApi.stores.getStoreInfoShort(storeId);
+			return response.data;
+		} catch (ignored) {
+			return null;
+		}
+	},
+
+	setUserArchiveOrders: (data: Array<OrderInfoType>) => {
+		set((state) => ({ ...state, userArchiveOrders: data }));
+	},
+
+	setUserActiveOrders: (data: Array<OrderInfoType>) => {
+		set((state) => ({ ...state, userActiveOrders: data }));
 	},
 }));
