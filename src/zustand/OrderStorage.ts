@@ -1,20 +1,64 @@
 import { create } from 'zustand/react';
-import { DEFAULT_ERROR_MESSAGE, orderApi, OrderResponseCodes } from '../api/API';
-import { OrderInfoModel } from '../api/OrderApi';
+import { DEFAULT_ERROR_MESSAGE, orderApi, storeApi, OrderResponseCodes } from '../api/API';
+import { SingleOrderInfoModel, OrderInfoModel, OrderStatus } from '../api/OrderApi';
 import axios from 'axios';
 
 interface OrderState {
-	order: OrderInfoModel | null;
-	fetchOrder: () => Promise<void>;
+	order: SingleOrderInfoModel | null;
+	storeTitle: string;
+	isLoading: boolean;
+	fetchOrder: (orderId: string) => Promise<void>;
 	loadOrders: () => Promise<{ activeOrders: OrderInfoModel[]; archivedOrders: OrderInfoModel[] }>;
+	changeOrderStatus: (newStatus: OrderStatus) => Promise<void>;
 	cancelOrder: () => void;
 	proceedOrder: () => void;
 }
 
-export const useOrderStorage = create<OrderState>((set) => ({
+export const useOrderStorage = create<OrderState>((set, get) => ({
 	order: null,
-	fetchOrder: async () => {
-		set({});
+	storeTitle: '',
+	isLoading: false,
+
+	fetchOrder: async (orderId: string) => {
+		set({ isLoading: true });
+		try {
+			const response = await orderApi.orders.getOrderInfo(orderId);
+			const storeResponse = await storeApi.stores.getStoreInfoShort(response.data.storeId);
+			set({ order: response.data, storeTitle: storeResponse.data.title, isLoading: false });
+		} catch (e) {
+			set({ isLoading: false });
+			if (axios.isAxiosError(e)) {
+				if (
+					e.status === OrderResponseCodes.NOT_ORDER_OWNER ||
+					e.status === OrderResponseCodes.NOT_SELLER
+				) {
+					throw new Error('Вы не можете просматривать этот заказ');
+				} else if (e.status === OrderResponseCodes.ORDER_NOT_FOUND) {
+					throw new Error('Заказ не найден');
+				}
+			} else {
+				throw new Error(DEFAULT_ERROR_MESSAGE);
+			}
+		}
+	},
+	changeOrderStatus: async (newStatus: OrderStatus) => {
+		const order = get().order;
+		if (!order) {
+			throw new Error('Заказ не найден');
+		}
+
+		try {
+			await orderApi.orders.changeOrderStatus(order.orderId, { newStatus });
+			set({ order: { ...order, status: newStatus } });
+		} catch (e) {
+			if (axios.isAxiosError(e)) {
+				if (e.status === OrderResponseCodes.ORDER_NOT_FOUND) {
+					throw new Error('Заказ не найден');
+				}
+			} else {
+				throw new Error(DEFAULT_ERROR_MESSAGE);
+			}
+		}
 	},
 	loadOrders: async () => {
 		try {
@@ -34,9 +78,30 @@ export const useOrderStorage = create<OrderState>((set) => ({
 		}
 	},
 	cancelOrder: async () => {
-		console.log('Заказ отменён');
+		await get().changeOrderStatus(OrderStatus.Canceled);
 	},
 	proceedOrder: async () => {
-		console.log('Статус заказа изменён');
+		const { order, changeOrderStatus } = get();
+		if (!order) {
+			throw new Error('Заказ не найден');
+		}
+
+		const nextStatusMap: Record<OrderStatus, OrderStatus | null> = {
+			[OrderStatus.Created]: OrderStatus.Assembly,
+			[OrderStatus.Assembly]: OrderStatus.OnTheWay,
+			[OrderStatus.OnTheWay]: order.isSeller
+				? OrderStatus.AwaitingReceipt
+				: OrderStatus.Received,
+			[OrderStatus.AwaitingReceipt]: OrderStatus.Received,
+			[OrderStatus.Received]: null,
+			[OrderStatus.Canceled]: null,
+		};
+
+		const nextStatus = nextStatusMap[order.status];
+		if (nextStatus) {
+			await changeOrderStatus(nextStatus);
+		} else {
+			throw new Error('Невозможно изменить статус заказа');
+		}
 	},
 }));

@@ -154,7 +154,7 @@ const App: React.FC = () => {
 						}
 					/>
 					<Route
-						path={'/order'}
+						path={'/order/:orderId'}
 						element={
 							<div className={style.pageWithDefaultHeaderOverflowed}>
 								<OrderContainer />
