@@ -11,7 +11,7 @@ type PropsType = {
 	shopLogo: string;
 	shopName: string;
 	status: OrderStatus;
-	statusGot: string | null;
+	gotDate: string | null;
 	price: number;
 	products: Array<ProductModel>;
 	shopId: string;
@@ -23,7 +23,7 @@ const OrderCard: React.FC<PropsType> = ({
 	shopLogo,
 	shopName,
 	status,
-	statusGot,
+	gotDate,
 	price,
 	products,
 	shopId,
@@ -56,7 +56,10 @@ const OrderCard: React.FC<PropsType> = ({
 		<div className={style.wrapper}>
 			<div className={style.header}>
 				<div className={style.orderHeaderDataBlock}>
-					<div className={style.orderNumber}>{`Заказ ${orderNumber}`}</div>
+					<div
+						className={style.orderNumber}
+						onClick={() => navigator(`/order/${orderNumber}`)}
+					>{`Заказ ${orderNumber}`}</div>
 					<div className={style.date}>{`От ${decorateDate(date)}`}</div>
 				</div>
 
@@ -74,8 +77,10 @@ const OrderCard: React.FC<PropsType> = ({
 					<div>
 						<div className={style.status}>Статус: {decorateStatus(status)}</div>
 
-						{statusGot && (
-							<div className={style.statusGot}>{`Получен: ${statusGot}`}</div>
+						{gotDate && (
+							<div
+								className={style.statusGot}
+							>{`Получен: ${decorateDate(gotDate)}`}</div>
 						)}
 					</div>
 

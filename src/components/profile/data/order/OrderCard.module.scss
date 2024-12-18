@@ -35,6 +35,10 @@
 				@include common.no-overflow;
 
 				width: 100%;
+
+				&:hover {
+					cursor: pointer;
+				}
 			}
 
 			.date {
@@ -84,6 +88,10 @@
 					font-family: common.$default-font-family;
 					font-size: 24px;
 					color: common.$dark-blue;
+
+					&:hover {
+						cursor: pointer;
+					}
 
 					@include common.no-overflow;
 				}
@@ -146,6 +154,7 @@
 				&:hover {
 					transform: scale(1.2);
 					transition: 1s ease;
+					cursor: pointer;
 				}
 			}
 		}
