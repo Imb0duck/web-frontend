@@ -1,10 +1,8 @@
-import { AxiosRequestConfig } from 'axios';
+import { AxiosRequestConfig, HttpStatusCode } from 'axios';
 import { StatusCodes } from 'http-status-codes';
 import { AuthApi, HttpClient } from './AuthApi';
 import { UserApi } from './UserApi';
 import { useEffect, useState } from 'react';
-import camelcaseKeys from 'camelcase-keys';
-import snakecaseKeys from 'snakecase-keys';
 import { StoreApi } from './StoreApi';
 import { TgApi } from './TgApi';
 import { VkApi } from './VkApi';
@@ -13,6 +11,8 @@ import { objectToCamel, objectToSnake } from 'ts-case-convert';
 
 export const REFRESH_TOKEN = 'refresh_token';
 export const ACCESS_TOKEN = 'access_token';
+
+const SERVER_ERRORS_FROM = 500;
 
 export enum AuthResponseCodes {
 	WRONG_EMAIL_OR_PASSWORD = StatusCodes.BAD_REQUEST,
@@ -83,6 +83,16 @@ const responseInterceptor = (client: HttpClient, onFailFunc: () => void) => {
 			return response;
 		},
 		async (error) => {
+			if (error.response?.status === HttpStatusCode.UnprocessableEntity) {
+				window.location.href = '/500';
+				return Promise.reject(error);
+			}
+
+			if (error.response?.status >= SERVER_ERRORS_FROM || error.code === 'ERR_NETWORK') {
+				window.location.href = '/500';
+				return Promise.reject(error);
+			}
+
 			if (error.response?.status === StatusCodes.UNAUTHORIZED) {
 				if ('Authorization' in error.config.headers) {
 					const token = localStorage.getItem(REFRESH_TOKEN);

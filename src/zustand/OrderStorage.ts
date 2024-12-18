@@ -1,7 +1,7 @@
 import { create } from 'zustand/react';
 import { DEFAULT_ERROR_MESSAGE, orderApi, storeApi, OrderResponseCodes } from '../api/API';
 import { SingleOrderInfoModel, OrderInfoModel, OrderStatus } from '../api/OrderApi';
-import axios from 'axios';
+import axios, { HttpStatusCode } from 'axios';
 
 interface OrderState {
 	order: SingleOrderInfoModel | null;
@@ -33,9 +33,14 @@ export const useOrderStorage = create<OrderState>((set, get) => ({
 					e.status === OrderResponseCodes.NOT_SELLER
 				) {
 					throw new Error('Вы не можете просматривать этот заказ');
-				} else if (e.status === OrderResponseCodes.ORDER_NOT_FOUND) {
+				} else if (
+					e.status === OrderResponseCodes.ORDER_NOT_FOUND ||
+					e.status === HttpStatusCode.UnprocessableEntity
+				) {
 					throw new Error('Заказ не найден');
 				}
+
+				throw new Error(DEFAULT_ERROR_MESSAGE);
 			} else {
 				throw new Error(DEFAULT_ERROR_MESSAGE);
 			}

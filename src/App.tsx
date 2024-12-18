@@ -175,9 +175,9 @@ const App: React.FC = () => {
 			</BrowserRouter>
 
 			<ToastContainer
-				position="bottom-center"
-				autoClose={5000}
-				hideProgressBar={false}
+				position="top-right"
+				autoClose={3000}
+				hideProgressBar={true}
 				newestOnTop={false}
 				closeOnClick
 				rtl={false}
@@ -222,8 +222,6 @@ const WithStoreHeader: React.FC<WithStoreHeaderProps> = ({ children }) => {
 			if (error.message === SHOP_NOT_FOUND_ERROR_MSG) {
 				navigate('/404');
 			}
-
-			navigate('/500');
 		}
 
 		Promise.all([loadLogo(storeId), getTgSubscribed(storeId), getTgInfo(storeId)])
@@ -233,10 +231,6 @@ const WithStoreHeader: React.FC<WithStoreHeaderProps> = ({ children }) => {
 				if (error.message === SHOP_NOT_FOUND_ERROR_MSG) {
 					navigate('/404');
 				}
-
-				console.log(error.message);
-
-				navigate('/500');
 			});
 	};
 
