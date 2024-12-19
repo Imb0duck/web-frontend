@@ -7,6 +7,7 @@ import { logoFallback } from '../../utils/utils';
 type PropsType = {
 	isAuth: boolean;
 	logoUrl: string;
+	onLogoClick: () => void;
 };
 
 type CardPropsType = {
@@ -26,7 +27,7 @@ const Card: React.FC<CardPropsType> = ({ text, logoUrl, onClick }) => {
 	);
 };
 
-const ProductPageHeader: React.FC<PropsType> = ({ isAuth, logoUrl }) => {
+const ProductPageHeader: React.FC<PropsType> = ({ isAuth, logoUrl, onLogoClick }) => {
 	const navigator = useNavigate();
 
 	const handleNavigateProfile = () => {
@@ -40,7 +41,7 @@ const ProductPageHeader: React.FC<PropsType> = ({ isAuth, logoUrl }) => {
 	return (
 		<div className={style.wrapper}>
 			<div className={style.logo}>
-				<img src={logoUrl} onError={logoFallback} alt="Store_logo" />
+				<img src={logoUrl} onError={logoFallback} alt="Store_logo" onClick={onLogoClick} />
 			</div>
 
 			<div className={style.menuBlock}>

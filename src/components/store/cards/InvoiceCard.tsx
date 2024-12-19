@@ -14,7 +14,7 @@ const InvoiceCard: React.FC<PropsType> = ({
 	tgBoostCost,
 	tgIsSubscribed,
 }) => {
-	if (!invoiceValue) {
+	if (invoiceValue == null && tgCommentCost != null && tgBoostCost != null) {
 		return (
 			<div className={style.wrapper}>
 				<div className={style.subscribeText}>

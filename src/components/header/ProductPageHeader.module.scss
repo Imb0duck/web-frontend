@@ -25,6 +25,10 @@
 		img {
 			width: 128px;
 			height: 128px;
+
+			&:hover {
+				cursor: pointer;
+			}
 		}
 	}
 
