@@ -6,11 +6,13 @@ interface ProductWithStoreLogoState {
 	logo: string | null;
 	error: string | null;
 	loadLogo: (productId: string) => Promise<void>;
+	storeId: string | null;
 }
 
 export const useProductWithStoreLogoStorage = create<ProductWithStoreLogoState>((set) => ({
 	logo: null,
 	error: null,
+	storeId: null,
 
 	loadLogo: async (productId: string) => {
 		set({ error: null });
@@ -19,6 +21,7 @@ export const useProductWithStoreLogoStorage = create<ProductWithStoreLogoState>(
 			const storeResponse = await storeApi.stores.getStoreInfoShort(
 				productResponse.data.storeId,
 			);
+			set({ storeId: productResponse.data.storeId });
 			const logo = storeResponse.data.logoUrl ?? defaultLogo;
 			set({ logo });
 		} catch (error) {

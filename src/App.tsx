@@ -268,7 +268,7 @@ type WithProductPageHeaderProps = {
 
 const WithProductPageHeader: React.FC<WithProductPageHeaderProps> = ({ children }) => {
 	const { itemId } = useParams<{ itemId: string }>();
-	const { loadLogo, logo, error } = useProductWithStoreLogoStorage();
+	const { loadLogo, logo, error, storeId } = useProductWithStoreLogoStorage();
 	const navigate = useNavigate();
 
 	useEffect(() => {
@@ -282,7 +282,7 @@ const WithProductPageHeader: React.FC<WithProductPageHeaderProps> = ({ children 
 		return <></>;
 	}
 
-	if (!logo) {
+	if (!logo || !storeId) {
 		return (
 			<div className={style.loading}>
 				<Preloader />
@@ -292,7 +292,7 @@ const WithProductPageHeader: React.FC<WithProductPageHeaderProps> = ({ children 
 
 	return (
 		<div className={style.pageWithProductHeader}>
-			<ProductPageHeaderContainer logo={logo} />
+			<ProductPageHeaderContainer logo={logo} storeId={storeId} />
 			{children}
 		</div>
 	);
@@ -303,6 +303,7 @@ const OrderPageHeader: React.FC<WithProductPageHeaderProps> = ({ children }) => 
 	const { loadLogo, logo } = useStoreStorage();
 	const { loadProduct } = useProductStorage();
 	const navigate = useNavigate();
+	const [storeId, setStoreId] = useState<string | null>(null);
 
 	const itemId = useMemo(() => cookies['itemId'], [cookies]);
 
@@ -310,6 +311,7 @@ const OrderPageHeader: React.FC<WithProductPageHeaderProps> = ({ children }) => 
 		if (itemId) {
 			loadProduct(itemId)
 				.then((product) => {
+					setStoreId(product.storeId);
 					loadLogo(product.storeId)
 						.then(() => ({}))
 						.catch(() => navigate('/404'));
@@ -330,7 +332,7 @@ const OrderPageHeader: React.FC<WithProductPageHeaderProps> = ({ children }) => 
 		);
 	}
 
-	if (!logo) {
+	if (!logo || !storeId) {
 		return (
 			<div className={style.loading}>
 				<Preloader />
@@ -340,7 +342,7 @@ const OrderPageHeader: React.FC<WithProductPageHeaderProps> = ({ children }) => 
 
 	return (
 		<div className={style.pageWithProductHeader}>
-			<ProductPageHeaderContainer logo={logo} />
+			<ProductPageHeaderContainer logo={logo} storeId={storeId} />
 			{children}
 		</div>
 	);
